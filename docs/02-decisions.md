@@ -122,3 +122,15 @@ Tailwind on React Native needs a translation library (NativeWind). Its compatibi
 - **Each habit has its own soft colour** (sage, terracotta, sky, lavender, honey, rose). The card, grid and tick button use it.
 - 🟡 **Jar marbles take their habit's colour**, so the jar shows the mix of your efforts. (Interpretation of "I don't like only green and yellow". Confirm.)
 - The stats on the cards (streak, this week) are **calculated** from the history (`src/lib/habitStats.js`), never stored.
+
+## ✅ D14. New habit screen
+Layout of the "New habit" reference combined with the concept board, in Spark Habit colours:
+- Title "New habit" + round close button, calendar illustration (our own drawing)
+- **Name** field with a tappable icon (opens an icon grid)
+- **Habit type (optional):** App Link / Physical / Both. App Link and Both reveal "Which app?" (Android search, Phase 7)
+- **Duration:** dropdown with 7 days, 10 days, 1 month (default), 2 months, 3 months
+- **Repeat days:** M–S circles + an "Every day" checkbox (default: every day)
+- **Colour:** six habit colours
+- **Get reminders** switch. When on, shows "Remind me at 07:00" (the time picker comes in Phase 7)
+- Kind 5-habit notice, then **Save Habit** (disabled until there's a name and at least one day)
+- Left out on purpose: "Add amount" (one log per day, D3)
