@@ -1,6 +1,6 @@
 # Spark Habit — Foundation Proposal
 
-**Status:** Draft for review. Nothing here is implemented yet.
+**Status:** Reviewed. Decisions and changes are recorded in `02-decisions.md`, which takes precedence.
 **Purpose:** Agree on architecture, data model, sync and security *before* writing code.
 
 Sections:
