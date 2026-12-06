@@ -1,42 +1,82 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import AppText from '@/components/ui/AppText';
-import Button from '@/components/ui/Button';
 import Screen from '@/components/ui/Screen';
-import { colors, spacing } from '@/theme/tokens';
+import SparkMascot from '@/features/mascot/SparkMascot';
+import { colors, radius, spacing } from '@/theme/tokens';
 
 /**
- * Welcome / sign-in. The logo is the name in text for now (logo undecided).
- * Google sign-in is wired up in Phase 2; the button just previews the layout.
+ * Welcome: the first screen a new user sees. Follows the concept board:
+ * the name (our logo for now), the tagline, Spark, and one clear action.
+ * "Get Started" will begin Google sign-in in Phase 2.
  */
 export default function WelcomeScreen() {
   const router = useRouter();
 
   return (
     <Screen scroll={false}>
-      <View style={styles.hero}>
-        <AppText variant="display" style={styles.wordmark}>
-          Spark Habit
-        </AppText>
-        <AppText variant="heading" muted style={styles.center}>
+      <View style={styles.top}>
+        <View>
+          <AppText style={styles.wordmark}>Spark</AppText>
+          <AppText style={[styles.wordmark, styles.indent]}>Habit</AppText>
+        </View>
+        <AppText variant="heading" muted style={styles.tagline}>
           Small efforts.{'\n'}Meaningful progress.
         </AppText>
       </View>
+
+      <View style={styles.mascot}>
+        <SparkMascot size={230} />
+      </View>
+
       <View style={styles.actions}>
-        <Button title="Continue with Google" disabled />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.replace('/')}
+          style={({ pressed }) => [styles.primary, pressed && { opacity: 0.9 }]}
+        >
+          <AppText variant="bodyStrong" style={{ color: colors.onPrimary }}>
+            Get Started
+          </AppText>
+          <Ionicons name="arrow-forward" size={18} color={colors.onPrimary} />
+        </Pressable>
+        <Pressable accessibilityRole="button" onPress={() => router.replace('/')} style={styles.signIn}>
+          <AppText variant="bodyStrong">Sign In</AppText>
+        </Pressable>
         <AppText variant="caption" muted style={styles.center}>
-          Sign-in arrives in Phase 2.
+          Preview: Google sign-in arrives in Phase 2.
         </AppText>
-        <Button title="Back to the app" variant="secondary" onPress={() => router.replace('/')} />
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: spacing.md },
-  wordmark: { fontSize: 44, lineHeight: 52, color: colors.primary, textAlign: 'center' },
+  top: { alignItems: 'center', gap: spacing.md, marginTop: spacing.xl },
+  wordmark: {
+    fontFamily: 'Outfit_500Medium',
+    fontSize: 58,
+    lineHeight: 60,
+    color: colors.primary,
+    letterSpacing: -1,
+  },
+  indent: { marginLeft: 36 },
+  tagline: { textAlign: 'center', fontFamily: 'Outfit_400Regular', fontSize: 20, lineHeight: 28 },
+  mascot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  actions: { alignItems: 'center', gap: spacing.sm, paddingBottom: spacing.md },
+  primary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    minHeight: 56,
+    alignSelf: 'stretch',
+    marginHorizontal: spacing.xl,
+  },
+  signIn: { padding: spacing.md },
   center: { textAlign: 'center' },
-  actions: { gap: spacing.md, paddingBottom: spacing.lg },
 });

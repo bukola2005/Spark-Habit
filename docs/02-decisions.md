@@ -16,7 +16,9 @@ An Android app can do both. Native apps can also schedule reminders **on the pho
 
 **Why React Native and not Flutter:** it keeps React and JavaScript. Flutter would mean learning a new language (Dart) as well as a new platform.
 
-**Laptop/tablet:** Expo builds a **web version from the same code**, so cross-device use is kept. Android-only features (app links, installed-app search) are hidden on the web.
+**Mobile only (updated):** Spark Habit is an **Android app**. There's no web product and no laptop layout.
+- Your data still syncs between your own Android devices (phone and tablet) through Supabase.
+- The browser build is kept **only as a design-preview tool**: this development environment has no Android emulator, so screenshots are taken from it. It isn't deployed anywhere.
 
 **What changed from the proposal:**
 | Proposal (PWA) | Now (Expo) |
@@ -26,7 +28,7 @@ An Android app can do both. Native apps can also schedule reminders **on the pho
 | Tailwind CSS | React Native `StyleSheet` + `src/theme/tokens.js` (see D10) |
 | IndexedDB (Dexie) | On-device SQLite (`expo-sqlite`). Decided in Phase 6 |
 | Service worker + Web Push | Local scheduled notifications (`expo-notifications`). Phase 7 |
-| Vercel hosts the app | Vercel hosts the **web version**. The Android app ships through the Play Store |
+| Vercel hosts the app | No hosting. The app ships through the **Play Store** (Vercel dropped) |
 
 Unchanged: Supabase (Auth, Postgres, RLS, Storage), the schema, the sync design and the security rules.
 
@@ -64,7 +66,7 @@ This is now a **native** Google sign-in on Android, set up in Phase 2.
 ## ✅ D7. Visual direction
 - **Palette:** beige/cream + calm green, from the AI concept board. Values are in `src/theme/tokens.js` and are provisional.
 - **Logo:** the words **"Spark Habit"** for now. A jar logo risks looking like a game, so it's undecided.
-- **Mascot:** undecided. The current idea is a cute marble that bounces, maybe with arms and legs. Nothing gets built until it's chosen.
+- **Mascot: Spark**, the soft green glass marble with a sprout from the concept board (`src/features/mascot/SparkMascot.js`). Its expressions (lively, resting, cloudy, welcoming) and any bounce animation come later.
 - **Font: Outfit**, the closest match to the concept board (clean, not chunky).
 - **Add-habit screen:** follows the "New habit" reference layout, in our palette, without "Add amount".
 
@@ -77,7 +79,6 @@ This is now a **native** Google sign-in on Android, set up in Phase 2.
   - Listing installed apps and launching them needs a small native module, so the app must run as an Expo **development build**, not Expo Go, from Phase 7.
   - We'll use Android's launcher-app query rather than the restricted "see all apps" permission, which Google Play reviews strictly.
   - We'll check Play policy again before publishing.
-- **Web version:** the app-link field is hidden.
 
 ## ✅ D9. Habit lifecycle and offline
 | Topic | Decision |
@@ -115,3 +116,9 @@ Tailwind on React Native needs a translation library (NativeWind). Its compatibi
 - Sample data lives only in `src/dev/sampleData.js` and is deleted when real data arrives (Phase 3).
 - Every UI change is shown with screenshots before moving on.
 - **Home** follows the AI concept board: encouragement pill, jar + count + milestone badge, "Every small step fills your jar", Today's Habits list.
+
+## ✅ D13. Home screen: HabitKit-style habit cards
+- Home keeps the jar at the top. Each habit is then a **card**, like HabitKit: icon, name, short description, a tick button, a **history grid** (one column per week, one row per weekday) and chips for **streak** and **"x of 7 this week"**.
+- **Each habit has its own soft colour** (sage, terracotta, sky, lavender, honey, rose). The card, grid and tick button use it.
+- 🟡 **Jar marbles take their habit's colour**, so the jar shows the mix of your efforts. (Interpretation of "I don't like only green and yellow". Confirm.)
+- The stats on the cards (streak, this week) are **calculated** from the history (`src/lib/habitStats.js`), never stored.
