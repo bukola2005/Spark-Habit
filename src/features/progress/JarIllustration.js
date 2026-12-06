@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import Svg, {
+  Circle,
   ClipPath,
   Defs,
   Ellipse,
@@ -11,6 +12,7 @@ import Svg, {
 } from 'react-native-svg';
 
 import Marble, { MarbleGradients } from '@/features/progress/Marble';
+import useSvgId from '@/lib/useSvgId';
 import { colors } from '@/theme/tokens';
 
 /**
@@ -25,6 +27,12 @@ import { colors } from '@/theme/tokens';
  *
  * `marbles` is a list of habit colour names (e.g. ['sage', 'sky', …]),
  * oldest first, so each marble shows which habit it came from.
+ *
+ * When there are more marbles than fit, the jar shows the NEWEST ones, so
+ * ticking a habit always drops a visible marble in at the top.
+ *
+ * Optional: `onMarblePress(index)` makes marbles tappable (index into
+ * `marbles`), and `selected` rings the chosen one.
  */
 
 
@@ -61,13 +69,19 @@ const SLOTS = marbleSlots();
 /** The most marbles one jar can show. */
 export const JAR_CAPACITY = SLOTS.length;
 
-export default function JarIllustration({ marbles = [], size = 180 }) {
+/** Index (into `marbles`) of the first marble the jar can show. */
+export function firstVisible(count) {
+  return Math.max(0, count - JAR_CAPACITY);
+}
+
+export default function JarIllustration({ marbles = [], size = 180, onMarblePress, selected }) {
   // useMemo: only recalculate positions when the marbles actually change.
-  const placed = useMemo(
-    () =>
-      marbles.slice(0, JAR_CAPACITY).map((tone, i) => ({ ...SLOTS[i], tone })),
-    [marbles],
-  );
+  const placed = useMemo(() => {
+    const start = firstVisible(marbles.length);
+    return marbles.slice(start).map((tone, i) => ({ ...SLOTS[i], tone, index: start + i }));
+  }, [marbles]);
+  const uid = useSvgId();
+  const chosen = placed.find((m) => m.index === selected);
 
   return (
     <Svg
@@ -78,12 +92,12 @@ export default function JarIllustration({ marbles = [], size = 180 }) {
       accessibilityLabel={`Progress jar holding ${marbles.length} marbles`}
     >
       <Defs>
-        <MarbleGradients />
-        <RadialGradient id="jarGlass" cx="50%" cy="40%" r="70%">
+        <MarbleGradients uid={uid} />
+        <RadialGradient id={`${uid}jarGlass`} cx="50%" cy="40%" r="70%">
           <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.55" />
           <Stop offset="1" stopColor="#F1EADB" stopOpacity="0.35" />
         </RadialGradient>
-        <ClipPath id="inside">
+        <ClipPath id={`${uid}inside`}>
           <Path d={BODY} />
         </ClipPath>
       </Defs>
@@ -92,19 +106,20 @@ export default function JarIllustration({ marbles = [], size = 180 }) {
       <Ellipse cx="100" cy="224" rx="78" ry="6" fill="#5B4A2C" opacity="0.10" />
 
       {/* Glass body */}
-      <Path d={BODY} fill="url(#jarGlass)" />
+      <Path d={BODY} fill={`url(#${uid}jarGlass)`} />
 
       {/* Marbles, clipped so none poke outside the glass */}
-      <G clipPath="url(#inside)">
-        {placed.map((m, i) => (
+      <G clipPath={`url(#${uid}inside)`}>
+        {placed.map((m) => (
           <Marble
-            key={i}
+            key={m.index}
             x={m.x}
             y={m.y}
             r={R}
             tone={m.tone}
-            rotate={(i * 137) % 360}
-            sparkle={i % 7 === 3}
+            rotate={(m.index * 137) % 360}
+            sparkle={m.index % 7 === 3}
+            uid={uid}
           />
         ))}
       </G>
@@ -128,8 +143,26 @@ export default function JarIllustration({ marbles = [], size = 180 }) {
         fill="none"
       />
 
+      {/* The chosen marble gets a soft ring, and every marble a tap area */}
+      {chosen ? (
+        <Circle cx={chosen.x} cy={chosen.y} r={R + 2.5} fill="none" stroke={colors.primary} strokeWidth="3" />
+      ) : null}
+      {onMarblePress
+        ? placed.map((m) => (
+            <Circle
+              key={`hit-${m.index}`}
+              cx={m.x}
+              cy={m.y}
+              r={R}
+              fill="#000000"
+              fillOpacity={0.001}
+              onPress={() => onMarblePress(m.index)}
+            />
+          ))
+        : null}
+
       {/* Neck and lid */}
-      <Rect x="66" y="36" width="68" height="16" rx="4" fill="url(#jarGlass)" stroke="#CDBF9F" strokeWidth="2" />
+      <Rect x="66" y="36" width="68" height="16" rx="4" fill={`url(#${uid}jarGlass)`} stroke="#CDBF9F" strokeWidth="2" />
       <Rect x="58" y="14" width="84" height="24" rx="7" fill="#A8977A" />
       <Rect x="58" y="14" width="84" height="8" rx="4" fill="#BBAA8B" />
 

@@ -38,6 +38,7 @@ export default function RootLayout() {
         <Stack.Screen name="habits/[id]" />
         <Stack.Screen name="memories/[habitId]" />
         <Stack.Screen name="wrap" />
+        <Stack.Screen name="jar" />
         <Stack.Screen name="welcome" />
       </Stack>
     </>

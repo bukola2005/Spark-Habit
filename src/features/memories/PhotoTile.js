@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { shade } from '@/features/progress/Marble';
+import useSvgId from '@/lib/useSvgId';
 import { habitColors, radius } from '@/theme/tokens';
 
 /**
@@ -13,7 +14,7 @@ import { habitColors, radius } from '@/theme/tokens';
  */
 export default function PhotoTile({ color = 'sage', icon = 'image-outline', seed = 0, style }) {
   const hex = habitColors[color];
-  const id = `photo-${color}-${seed}`;
+  const id = `${useSvgId()}photo`;
   const angle = seed % 2;
   return (
     <View style={[styles.tile, style]}>

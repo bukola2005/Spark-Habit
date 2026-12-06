@@ -36,14 +36,24 @@ export function seasonStart(date = new Date()) {
   return new Date(date.getFullYear(), Math.floor(date.getMonth() / 3) * 3, 1);
 }
 
-/** Every completed day between two dates, as marble colours, oldest first. */
-export function marblesBetween(from, to) {
+/**
+ * Every completed habit-day between two dates, oldest first. Each entry is
+ * one marble: which habit it came from and the day it was earned.
+ */
+export function marbleLogBetween(from, to) {
   const out = [];
   for (let d = new Date(from); d < to; d.setDate(d.getDate() + 1)) {
     const key = dayKey(d);
-    for (const h of sampleHabits) if (h.history.has(key)) out.push(h.color);
+    for (const h of sampleHabits) {
+      if (h.history.has(key)) out.push({ habitId: h.id, color: h.color, date: new Date(d) });
+    }
   }
   return out;
+}
+
+/** The same, as marble colours only (what the jar drawing needs). */
+export function marblesBetween(from, to) {
+  return marbleLogBetween(from, to).map((m) => m.color);
 }
 
 /**
@@ -52,7 +62,8 @@ export function marblesBetween(from, to) {
  */
 const today0 = new Date();
 today0.setHours(0, 0, 0, 0);
-export const sampleSeasonMarbles = marblesBetween(seasonStart(today0), today0);
+export const sampleSeasonLog = marbleLogBetween(seasonStart(today0), today0);
+export const sampleSeasonMarbles = sampleSeasonLog.map((m) => m.color);
 
 /** Find a sample habit by id. */
 export function sampleHabit(id) {
