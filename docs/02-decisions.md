@@ -65,7 +65,7 @@ This is now a **native** Google sign-in on Android, set up in Phase 2.
 - **Palette:** beige/cream + calm green, from the AI concept board. Values are in `src/theme/tokens.js` and are provisional.
 - **Logo:** the words **"Spark Habit"** for now. A jar logo risks looking like a game, so it's undecided.
 - **Mascot:** undecided. The current idea is a cute marble that bounces, maybe with arms and legs. Nothing gets built until it's chosen.
-- **Font:** clean, not chunky, like the concept board. **Candidates:** Plus Jakarta Sans (current placeholder), Outfit, Urbanist, DM Sans. ❓ Awaiting your pick.
+- **Font: Outfit**, the closest match to the concept board (clean, not chunky).
 - **Add-habit screen:** follows the "New habit" reference layout, in our palette, without "Add amount".
 
 ## ✅ D8. External app shortcuts (e.g. Medito): Android
@@ -102,11 +102,16 @@ Tailwind on React Native needs a translation library (NativeWind). Its compatibi
 ---
 
 ## ❓ Open questions
-1. Font choice (A–D).
-2. Jar: count vs percentage.
-3. Supabase region.
+1. Jar: count vs percentage. The Home preview shows the count.
+2. Supabase region.
 
 ## Schema changes from the proposal
 - `habits.app_link` (text, nullable). On Android, this stores the linked app's package name.
 - `habit_logs.source` (text, default `app`, CHECK `app` | `import`)
 - The skip rule (D2b) is enforced in the app and checked again in the database (Phase 3).
+
+## ✅ D12. Design before data
+- Every screen gets designed (with **sample data**, clearly labelled "Preview") **before** Phase 2.
+- Sample data lives only in `src/dev/sampleData.js` and is deleted when real data arrives (Phase 3).
+- Every UI change is shown with screenshots before moving on.
+- **Home** follows the AI concept board: encouragement pill, jar + count + milestone badge, "Every small step fills your jar", Today's Habits list.

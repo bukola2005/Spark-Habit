@@ -19,8 +19,11 @@ export const colors = {
   primarySoft: '#A9C39B', // marbles, progress fills
   primaryTint: '#E2EAD8', // soft green backgrounds (chips, notices)
 
-  // Warm accent (sand/peach), used sparingly
-  accent: '#EAD6B4',
+  // Warm accents, used sparingly
+  accent: '#F3E2C4', // sand/peach pills ("Every small step…")
+  spark: '#E2AE3F', // golden sparkle
+  sparkTint: '#F6EBCF', // soft gold badge background
+  heart: '#E9796B', // small heart in the encouragement pill
 
   // Text
   text: '#26301F', // main text (deep green-black)
@@ -37,6 +40,15 @@ export const spacing = {
   lg: 24,
   xl: 32,
   xxl: 48,
+};
+
+/** Soft, warm shadow for raised elements (rows, tab bar). */
+export const shadow = {
+  shadowColor: '#5B4A2C',
+  shadowOpacity: 0.08,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 2, // Android uses `elevation` instead of shadow* properties
 };
 
 export const radius = {
