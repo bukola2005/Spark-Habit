@@ -2,34 +2,33 @@
  * Typography.
  *
  * On Android/iOS, a custom font is loaded as separate files per weight,
- * and each weight gets its own family name (e.g. "PlusJakartaSans_600SemiBold").
+ * and each weight gets its own family name (e.g. "Outfit_600SemiBold").
  * CSS-style `fontWeight` does not pick between them, so we name the family
  * explicitly through the `fonts` map below.
  *
- * Font choice is PROVISIONAL: Plus Jakarta Sans is the current placeholder
- * while candidates are compared. Swapping fonts = changing the imports and
- * the `fonts` map in this file.
+ * Font: Outfit, chosen to match the AI concept board (clean, not chunky).
+ * Swapping fonts = changing the imports and the `fonts` map in this file.
  */
 import {
-  PlusJakartaSans_400Regular,
-  PlusJakartaSans_500Medium,
-  PlusJakartaSans_600SemiBold,
-  PlusJakartaSans_700Bold,
-} from '@expo-google-fonts/plus-jakarta-sans';
+  Outfit_400Regular,
+  Outfit_500Medium,
+  Outfit_600SemiBold,
+  Outfit_700Bold,
+} from '@expo-google-fonts/outfit';
 
 /** Passed to `useFonts()` in the root layout. */
 export const fontFiles = {
-  PlusJakartaSans_400Regular,
-  PlusJakartaSans_500Medium,
-  PlusJakartaSans_600SemiBold,
-  PlusJakartaSans_700Bold,
+  Outfit_400Regular,
+  Outfit_500Medium,
+  Outfit_600SemiBold,
+  Outfit_700Bold,
 };
 
 export const fonts = {
-  regular: 'PlusJakartaSans_400Regular',
-  medium: 'PlusJakartaSans_500Medium',
-  semibold: 'PlusJakartaSans_600SemiBold',
-  bold: 'PlusJakartaSans_700Bold',
+  regular: 'Outfit_400Regular',
+  medium: 'Outfit_500Medium',
+  semibold: 'Outfit_600SemiBold',
+  bold: 'Outfit_700Bold',
 };
 
 /** Text styles by role. Components use these names, not raw sizes. */

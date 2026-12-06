@@ -16,7 +16,7 @@ import { colors, WIDE_BREAKPOINT } from '@/theme/tokens';
  * tablet rotates, so the layout switches automatically.
  */
 const TABS = [
-  { name: 'index', title: 'Today', icon: 'home' },
+  { name: 'index', title: 'Home', icon: 'home' },
   { name: 'progress', title: 'Progress', icon: 'bar-chart' },
   { name: 'memories', title: 'Memories', icon: 'images' },
   { name: 'settings', title: 'Settings', icon: 'settings' },
@@ -42,7 +42,12 @@ export default function TabLayout() {
           borderColor: colors.border,
           // The default bottom bar (49px) is too short for our font's labels,
           // and the default sidebar is wider than we need.
-          ...(isWide ? { width: 240, minWidth: 0 } : { height: 64 + insets.bottom, paddingTop: 6 }),
+          ...(isWide ? { width: 240, minWidth: 0 } : {
+                height: 68 + insets.bottom,
+                paddingTop: 8,
+                borderTopLeftRadius: 24,
+                borderTopRightRadius: 24,
+              }),
         },
         // An explicit lineHeight stops letters like "g" and "y" being clipped.
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
