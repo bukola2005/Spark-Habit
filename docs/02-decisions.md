@@ -155,4 +155,10 @@ Welcome · Home (plus a first-day empty state) · New habit · Habit detail (str
 - Tap the jar on Home to open **Inside your jar** (`/jar`). Every marble is one day you did one habit.
 - **Tap any marble** to see which habit and which day it came from, then jump to that habit. **Pick a random marble** chooses one for you.
 - "What's in your jar" shows how many marbles each habit added.
-- When a season has more marbles than the jar can show, the jar shows the **newest** ones, so ticking a habit always drops a visible marble in.
+- When a season has more marbles than the jar can show, the settled marbles stay put and the **top spot always shows the newest**, so ticking a habit drops a visible marble in without reshuffling the jar.
+
+## ✅ D19. Welcome marble, open jar, drop animation
+- **Welcome** shows a big green glass cat's-eye marble (after the user's photo), drawn in code. It **spins on the spot** and floats gently. It stays still if the phone's "Reduce motion" setting is on.
+- **The jar is an open glass mason jar with no lid**, after the user's hand-drawn reference: wide mouth with a rim, neck threads, measuring lines on the side, and sparkles above.
+- **Ticking a habit drops a marble in** through the opening, in that habit's colour, with a little bounce.
+- 🟡 The Spark mascot is no longer on Welcome; it's still used on empty states, the Progress tip and Wrap. Keep it there or retire it?

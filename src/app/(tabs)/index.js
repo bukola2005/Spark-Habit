@@ -24,24 +24,20 @@ export default function HomeScreen() {
   const habits = empty ? [] : sampleHabits;
   const earlier = empty ? [] : sampleSeasonMarbles;
   const todayKey = dayKey(new Date());
-  // Which habits are ticked today: { read: true, exercise: false, … }
-  const [doneToday, setDoneToday] = useState(() =>
-    Object.fromEntries(habits.map((h) => [h.id, h.doneToday])),
-  );
-
-  const doneCount = Object.values(doneToday).filter(Boolean).length;
+  // Habits ticked today, IN THE ORDER they were ticked, so the newest
+  // marble (the one that drops in) is always the habit you just ticked.
+  const [tickedToday, setTickedToday] = useState(() => habits.filter((h) => h.doneToday).map((h) => h.id));
+  const doneToday = Object.fromEntries(tickedToday.map((id) => [id, true]));
+  const doneCount = tickedToday.length;
 
   // Earlier marbles, plus one in the habit's colour for each tick today.
   const marbles = useMemo(
-    () => [
-      ...earlier,
-      ...habits.filter((h) => doneToday[h.id]).map((h) => h.color),
-    ],
-    [doneToday, earlier, habits],
+    () => [...earlier, ...tickedToday.map((id) => habits.find((h) => h.id === id).color)],
+    [tickedToday, earlier, habits],
   );
 
   function toggle(id) {
-    setDoneToday((current) => ({ ...current, [id]: !current[id] }));
+    setTickedToday((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]));
   }
 
   /** History including today's tick, so the grid and streak update live. */
@@ -69,7 +65,7 @@ export default function HomeScreen() {
       <View style={styles.jarSection}>
         <Link href={empty ? '/' : '/jar'} asChild>
           <Pressable accessibilityRole="button" accessibilityLabel="Look inside your jar">
-            <JarIllustration marbles={marbles} size={150} />
+            <JarIllustration marbles={marbles} size={150} animateDrops />
           </Pressable>
         </Link>
         <View style={styles.jarStats}>

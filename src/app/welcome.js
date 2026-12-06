@@ -5,12 +5,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import AppText from '@/components/ui/AppText';
 import Leaves from '@/components/ui/Leaves';
 import Screen from '@/components/ui/Screen';
-import SparkMascot from '@/features/mascot/SparkMascot';
+import GlassMarble from '@/features/brand/GlassMarble';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 /**
  * Welcome: the first screen a new user sees. Follows the concept board:
- * the name (our logo for now), the tagline, Spark, and one clear action.
+ * the name (our logo for now), the tagline, a spinning glass marble
+ * (the heart of the app) and one clear action.
  * "Get Started" will begin Google sign-in in Phase 2.
  */
 export default function WelcomeScreen() {
@@ -30,10 +31,7 @@ export default function WelcomeScreen() {
       </View>
 
       <View style={styles.mascot}>
-        <View style={styles.glow} />
-        <View style={{ zIndex: 1 }}>
-          <SparkMascot size={230} />
-        </View>
+        <GlassMarble size={230} />
       </View>
 
       <View style={styles.actions}>
@@ -70,14 +68,6 @@ const styles = StyleSheet.create({
   indent: { marginLeft: 36 },
   tagline: { textAlign: 'center', fontFamily: 'Outfit_400Regular', fontSize: 20, lineHeight: 28 },
   mascot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  glow: {
-    position: 'absolute',
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: colors.sparkTint,
-    opacity: 0.7,
-  },
   actions: { alignItems: 'center', gap: spacing.sm, paddingBottom: spacing.md },
   primary: {
     flexDirection: 'row',
