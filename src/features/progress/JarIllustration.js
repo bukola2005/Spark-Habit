@@ -11,7 +11,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 
-import { colors } from '@/theme/tokens';
+import { colors, habitColors } from '@/theme/tokens';
 
 /**
  * The Progress Jar, drawn with SVG so the marbles reflect a real count.
@@ -22,7 +22,21 @@ import { colors } from '@/theme/tokens';
  *
  * Marbles are packed in staggered rows from the bottom up (like real
  * marbles settling) and clipped to the jar's shape.
+ *
+ * `marbles` is a list of habit colour names (e.g. ['sage', 'sky', …]),
+ * oldest first, so each marble shows which habit it came from.
  */
+
+/** Mix a hex colour towards white (amount > 0) or black (amount < 0). */
+function shade(hex, amount) {
+  const n = parseInt(hex.slice(1), 16);
+  const target = amount > 0 ? 255 : 0;
+  const mix = (c) => Math.round(c + (target - c) * Math.abs(amount));
+  const r = mix(n >> 16);
+  const g = mix((n >> 8) & 255);
+  const b = mix(n & 255);
+  return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+}
 
 const VIEW_W = 200;
 const VIEW_H = 230;
@@ -57,18 +71,12 @@ const SLOTS = marbleSlots();
 /** The most marbles one jar can show. */
 export const JAR_CAPACITY = SLOTS.length;
 
-export default function JarIllustration({ marbles = 0, size = 180 }) {
-  const shown = Math.min(marbles, JAR_CAPACITY);
-
-  // Alternate green and cream in a pattern that looks random but is stable,
-  // so the jar doesn't reshuffle every time the screen re-renders.
+export default function JarIllustration({ marbles = [], size = 180 }) {
+  // useMemo: only recalculate positions when the marbles actually change.
   const placed = useMemo(
     () =>
-      SLOTS.slice(0, shown).map((slot, i) => ({
-        ...slot,
-        tone: (i * 7 + Math.floor(i / 3)) % 5 < 3 ? 'green' : 'cream',
-      })),
-    [shown],
+      marbles.slice(0, JAR_CAPACITY).map((tone, i) => ({ ...SLOTS[i], tone })),
+    [marbles],
   );
 
   return (
@@ -77,19 +85,17 @@ export default function JarIllustration({ marbles = 0, size = 180 }) {
       height={(size * VIEW_H) / VIEW_W}
       viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
       accessibilityRole="image"
-      accessibilityLabel={`Progress jar holding ${marbles} marbles`}
+      accessibilityLabel={`Progress jar holding ${marbles.length} marbles`}
     >
       <Defs>
-        <RadialGradient id="green" cx="35%" cy="30%" r="75%">
-          <Stop offset="0" stopColor="#D5E6C6" />
-          <Stop offset="0.45" stopColor="#8DAF7C" />
-          <Stop offset="1" stopColor="#4D6E42" />
-        </RadialGradient>
-        <RadialGradient id="cream" cx="35%" cy="30%" r="75%">
-          <Stop offset="0" stopColor="#FFFFFF" />
-          <Stop offset="0.5" stopColor="#F5EDDC" />
-          <Stop offset="1" stopColor="#D8C9AA" />
-        </RadialGradient>
+        {/* One glassy gradient per habit colour: light top-left, deeper edge */}
+        {Object.entries(habitColors).map(([name, hex]) => (
+          <RadialGradient key={name} id={`m-${name}`} cx="35%" cy="30%" r="75%">
+            <Stop offset="0" stopColor={shade(hex, 0.7)} />
+            <Stop offset="0.45" stopColor={shade(hex, 0.15)} />
+            <Stop offset="1" stopColor={shade(hex, -0.3)} />
+          </RadialGradient>
+        ))}
         <RadialGradient id="glass" cx="50%" cy="40%" r="70%">
           <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.55" />
           <Stop offset="1" stopColor="#F1EADB" stopOpacity="0.35" />
@@ -109,7 +115,7 @@ export default function JarIllustration({ marbles = 0, size = 180 }) {
       <G clipPath="url(#inside)">
         {placed.map((m, i) => (
           <G key={i}>
-            <Circle cx={m.x} cy={m.y} r={R} fill={`url(#${m.tone})`} />
+            <Circle cx={m.x} cy={m.y} r={R} fill={`url(#m-${m.tone})`} />
             <Ellipse
               cx={m.x - R * 0.35}
               cy={m.y - R * 0.42}

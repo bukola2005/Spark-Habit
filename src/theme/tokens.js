@@ -42,6 +42,20 @@ export const spacing = {
   xxl: 48,
 };
 
+/**
+ * Each habit picks one of these. Its marbles, heatmap and icon use it,
+ * so you can tell habits apart at a glance (like HabitKit), while staying
+ * soft enough to sit on the beige background.
+ */
+export const habitColors = {
+  sage: '#7FA36B',
+  terracotta: '#C9805F',
+  sky: '#6F9DBA',
+  lavender: '#9888C0',
+  honey: '#C9A24E',
+  rose: '#C98292',
+};
+
 /** Soft, warm shadow for raised elements (rows, tab bar). */
 export const shadow = {
   shadowColor: '#5B4A2C',
@@ -58,8 +72,5 @@ export const radius = {
   pill: 999,
 };
 
-/** Screens wider than this get the side navigation (tablet/laptop). */
-export const WIDE_BREAKPOINT = 768;
-
-/** Content never stretches wider than this, even on a laptop. */
+/** Content never stretches wider than this (e.g. on an Android tablet). */
 export const MAX_CONTENT_WIDTH = 720;
