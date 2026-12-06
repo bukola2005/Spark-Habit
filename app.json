@@ -9,7 +9,7 @@
     "userInterfaceStyle": "light",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#F5EFE4",
+        "backgroundColor": "#FDF6E4",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -23,8 +23,8 @@
       "favicon": "./assets/favicon.png",
       "name": "Spark Habit",
       "shortName": "Spark Habit",
-      "backgroundColor": "#F5EFE4",
-      "themeColor": "#F5EFE4"
+      "backgroundColor": "#FDF6E4",
+      "themeColor": "#FDF6E4"
     },
     "plugins": [
       "expo-router",

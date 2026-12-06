@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Link } from 'expo-router';
+import { Link, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -7,6 +7,7 @@ import AppText from '@/components/ui/AppText';
 import Screen from '@/components/ui/Screen';
 import { sampleHabits, sampleSeasonMarbles } from '@/dev/sampleData';
 import HabitCard from '@/features/habits/HabitCard';
+import SparkMascot from '@/features/mascot/SparkMascot';
 import JarIllustration from '@/features/progress/JarIllustration';
 import { dayKey } from '@/lib/dates';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -18,10 +19,14 @@ import { colors, radius, spacing } from '@/theme/tokens';
  * card, the grid and the jar on screen, but nothing is saved yet.
  */
 export default function HomeScreen() {
+  // `/?empty=1` previews the very first day, before any habit exists.
+  const { empty } = useLocalSearchParams();
+  const habits = empty ? [] : sampleHabits;
+  const earlier = empty ? [] : sampleSeasonMarbles;
   const todayKey = dayKey(new Date());
   // Which habits are ticked today: { read: true, exercise: false, … }
   const [doneToday, setDoneToday] = useState(() =>
-    Object.fromEntries(sampleHabits.map((h) => [h.id, h.doneToday])),
+    Object.fromEntries(habits.map((h) => [h.id, h.doneToday])),
   );
 
   const doneCount = Object.values(doneToday).filter(Boolean).length;
@@ -29,10 +34,10 @@ export default function HomeScreen() {
   // Earlier marbles, plus one in the habit's colour for each tick today.
   const marbles = useMemo(
     () => [
-      ...sampleSeasonMarbles,
-      ...sampleHabits.filter((h) => doneToday[h.id]).map((h) => h.color),
+      ...earlier,
+      ...habits.filter((h) => doneToday[h.id]).map((h) => h.color),
     ],
-    [doneToday],
+    [doneToday, earlier, habits],
   );
 
   function toggle(id) {
@@ -53,7 +58,7 @@ export default function HomeScreen() {
         <View style={styles.cheerPill}>
           <Ionicons name="heart" size={14} color={colors.heart} />
           <AppText variant="caption" style={styles.cheerText}>
-            You're doing great!
+            {habits.length ? "You're doing great!" : 'Welcome to Spark Habit'}
           </AppText>
         </View>
         <Pressable style={styles.headerSide} accessibilityRole="button" accessibilityLabel="Reminders">
@@ -71,7 +76,7 @@ export default function HomeScreen() {
           <View style={styles.badge}>
             <Ionicons name="sparkles" size={14} color={colors.spark} />
             <AppText variant="caption" style={styles.badgeText}>
-              Growing
+              {marbles.length ? 'Growing' : 'Just starting'}
             </AppText>
           </View>
         </View>
@@ -87,7 +92,7 @@ export default function HomeScreen() {
         <AppText variant="heading">
           Today's Habits{' '}
           <AppText variant="heading" muted>
-            {doneCount}/{sampleHabits.length}
+            {doneCount}/{habits.length}
           </AppText>
         </AppText>
         <Link href="/habits/new" asChild>
@@ -97,8 +102,28 @@ export default function HomeScreen() {
         </Link>
       </View>
 
+      {habits.length === 0 ? (
+        <View style={styles.emptyCard}>
+          <SparkMascot size={96} />
+          <AppText variant="heading" style={styles.center}>
+            Your jar is waiting for its first marble
+          </AppText>
+          <AppText muted style={styles.center}>
+            Start with one habit. Every time you do it, a marble drops in.
+          </AppText>
+          <Link href="/habits/new" asChild>
+            <Pressable style={styles.emptyButton} accessibilityRole="button">
+              <Ionicons name="add" size={20} color={colors.onPrimary} />
+              <AppText variant="bodyStrong" style={{ color: colors.onPrimary }}>
+                Add your first habit
+              </AppText>
+            </Pressable>
+          </Link>
+        </View>
+      ) : null}
+
       <View style={styles.list}>
-        {sampleHabits.map((h) => (
+        {habits.map((h) => (
           <HabitCard
             key={h.id}
             habit={h}
@@ -109,9 +134,11 @@ export default function HomeScreen() {
         ))}
       </View>
 
-      <AppText variant="caption" muted style={styles.center}>
-        Preview with sample habits. Nothing is saved yet.
-      </AppText>
+      {habits.length > 0 ? (
+        <AppText variant="caption" muted style={styles.center}>
+          Preview with sample habits. Nothing is saved yet.
+        </AppText>
+      ) : null}
     </Screen>
   );
 }
@@ -161,6 +188,26 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  emptyCard: {
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderStyle: 'dashed',
+  },
+  emptyButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.lg,
+    minHeight: 48,
+    marginTop: spacing.sm,
   },
   list: { gap: spacing.md - 4, marginTop: -spacing.sm },
 });

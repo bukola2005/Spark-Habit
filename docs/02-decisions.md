@@ -134,3 +134,19 @@ Layout of the "New habit" reference combined with the concept board, in Spark Ha
 - **Get reminders** switch. When on, shows "Remind me at 07:00" (the time picker comes in Phase 7)
 - Kind 5-habit notice, then **Save Habit** (disabled until there's a name and at least one day)
 - Left out on purpose: "Add amount" (one log per day, D3)
+
+## ✅ D15. Brand palette (from the user's colour image)
+- **Sage Green #9DA360**, **Soft Cream #FDF6E4** (background), **Deep Olive Green #3C441B** (buttons, main text accents), **Warm Beige #DFD3A5** (pills, soft fills). Defined once in `src/theme/tokens.js` as `brand`.
+- Habit colours (sage, sky, terracotta, lavender, honey, rose) stay separate from the brand colours and were checked for colour-blind safety.
+
+## ✅ D16. Marbles look like glass cat's-eye marbles
+- Each marble is drawn in code (`src/features/progress/Marble.js`): clear glass tinted with the habit colour, a twisted ribbon inside, a white streak, a rim and a shine. Each one is rotated differently so the jar looks natural.
+
+## ✅ D17. Full screen set (design preview)
+Welcome · Home (plus a first-day empty state) · New habit · Habit detail (streak ring, cycle day, month calendar, memories row, "Mark as Done") · Progress (month heat calendar, totals, weekly bars, **shelf of season jars**, Spark Wrap teaser) · Memories (carousel per habit → per-habit timeline) · Settings · Spark Wrap (later feature, preview only).
+- All preview numbers are **calculated from one sample history**, so Home, Progress, the shelf and Wrap always agree.
+
+## 🟡 Open questions for the user
+1. **Jar capacity.** A season can hold 200+ marbles but the jar visibly fits about 45. Proposal: the jar looks full at 45 and the number shows the real count.
+2. **Count or percentage** on Home? Currently the count.
+3. **Milestone names** ("Growing", …) and the thresholds that unlock them.

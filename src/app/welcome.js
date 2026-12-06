@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import AppText from '@/components/ui/AppText';
+import Leaves from '@/components/ui/Leaves';
 import Screen from '@/components/ui/Screen';
 import SparkMascot from '@/features/mascot/SparkMascot';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -17,6 +18,7 @@ export default function WelcomeScreen() {
 
   return (
     <Screen scroll={false}>
+      <Leaves />
       <View style={styles.top}>
         <View>
           <AppText style={styles.wordmark}>Spark</AppText>
@@ -28,6 +30,7 @@ export default function WelcomeScreen() {
       </View>
 
       <View style={styles.mascot}>
+        <View style={styles.glow} />
         <SparkMascot size={230} />
       </View>
 
@@ -65,6 +68,14 @@ const styles = StyleSheet.create({
   indent: { marginLeft: 36 },
   tagline: { textAlign: 'center', fontFamily: 'Outfit_400Regular', fontSize: 20, lineHeight: 28 },
   mascot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  glow: {
+    position: 'absolute',
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: colors.sparkTint,
+    opacity: 0.7,
+  },
   actions: { alignItems: 'center', gap: spacing.sm, paddingBottom: spacing.md },
   primary: {
     flexDirection: 'row',

@@ -32,3 +32,19 @@ export function doneThisWeek(doneKeys, today = new Date()) {
   }
   return count;
 }
+
+/** The longest run of consecutive completed days anywhere in the history. */
+export function longestStreak(doneKeys) {
+  const days = [...doneKeys].sort();
+  let best = 0;
+  let run = 0;
+  let previous = null;
+  for (const key of days) {
+    const date = new Date(`${key}T12:00:00`); // midday avoids daylight-saving edge cases
+    const isNextDay = previous && Math.round((date - previous) / 86400000) === 1;
+    run = isNextDay ? run + 1 : 1;
+    best = Math.max(best, run);
+    previous = date;
+  }
+  return best;
+}

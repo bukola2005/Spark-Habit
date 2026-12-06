@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Link } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import AppText from '@/components/ui/AppText';
@@ -22,14 +23,17 @@ export default function HabitCard({ habit, doneKeys, done, onToggle }) {
         <View style={[styles.iconTile, { backgroundColor: tint(color) }]}>
           <Ionicons name={habit.icon} size={20} color={color} />
         </View>
-        <View style={styles.titles}>
-          <AppText variant="bodyStrong" numberOfLines={1}>
-            {habit.name}
-          </AppText>
-          <AppText variant="caption" muted numberOfLines={1}>
-            {habit.description}
-          </AppText>
-        </View>
+        {/* Tapping the name opens the habit's own page */}
+        <Link href={`/habits/${habit.id}`} asChild>
+          <Pressable style={styles.titles} accessibilityRole="link" accessibilityHint="Opens this habit">
+            <AppText variant="bodyStrong" numberOfLines={1}>
+              {habit.name}
+            </AppText>
+            <AppText variant="caption" muted numberOfLines={1}>
+              {habit.description}
+            </AppText>
+          </Pressable>
+        </Link>
         <Pressable
           onPress={onToggle}
           accessibilityRole="checkbox"
