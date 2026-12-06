@@ -8,7 +8,7 @@ import AppText from '@/components/ui/AppText';
 import Screen from '@/components/ui/Screen';
 import { sampleHabit, sampleHabits, sampleSeasonLog } from '@/dev/sampleData';
 import Marble, { MarbleGradients } from '@/features/progress/Marble';
-import JarIllustration, { firstVisible } from '@/features/progress/JarIllustration';
+import JarIllustration, { visibleIndices } from '@/features/progress/JarIllustration';
 import useSvgId from '@/lib/useSvgId';
 import { colors, habitColors, radius, shadow, spacing } from '@/theme/tokens';
 
@@ -44,8 +44,8 @@ export default function JarScreen() {
 
   function pickRandom() {
     // Only marbles you can see in the jar, so the ring can show it.
-    const start = firstVisible(log.length);
-    setSelected(start + Math.floor(Math.random() * (log.length - start)));
+    const visible = visibleIndices(log.length);
+    setSelected(visible[Math.floor(Math.random() * visible.length)]);
   }
 
   return (
