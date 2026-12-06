@@ -31,7 +31,9 @@ export default function WelcomeScreen() {
 
       <View style={styles.mascot}>
         <View style={styles.glow} />
-        <SparkMascot size={230} />
+        <View style={{ zIndex: 1 }}>
+          <SparkMascot size={230} />
+        </View>
       </View>
 
       <View style={styles.actions}>

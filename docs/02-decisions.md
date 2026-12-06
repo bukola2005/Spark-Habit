@@ -150,3 +150,9 @@ Welcome · Home (plus a first-day empty state) · New habit · Habit detail (str
 1. **Jar capacity.** A season can hold 200+ marbles but the jar visibly fits about 45. Proposal: the jar looks full at 45 and the number shows the real count.
 2. **Count or percentage** on Home? Currently the count.
 3. **Milestone names** ("Growing", …) and the thresholds that unlock them.
+
+## ✅ D18. Look inside the jar
+- Tap the jar on Home to open **Inside your jar** (`/jar`). Every marble is one day you did one habit.
+- **Tap any marble** to see which habit and which day it came from, then jump to that habit. **Pick a random marble** chooses one for you.
+- "What's in your jar" shows how many marbles each habit added.
+- When a season has more marbles than the jar can show, the jar shows the **newest** ones, so ticking a habit always drops a visible marble in.

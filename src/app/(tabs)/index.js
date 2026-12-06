@@ -67,7 +67,11 @@ export default function HomeScreen() {
       </View>
 
       <View style={styles.jarSection}>
-        <JarIllustration marbles={marbles} size={150} />
+        <Link href={empty ? '/' : '/jar'} asChild>
+          <Pressable accessibilityRole="button" accessibilityLabel="Look inside your jar">
+            <JarIllustration marbles={marbles} size={150} />
+          </Pressable>
+        </Link>
         <View style={styles.jarStats}>
           <AppText style={styles.bigNumber}>{marbles.length}</AppText>
           <AppText muted style={styles.statLabel}>
@@ -84,7 +88,7 @@ export default function HomeScreen() {
 
       <View style={styles.smallStepPill}>
         <AppText variant="caption" style={styles.center}>
-          Every small step fills your jar. ♡
+          {habits.length ? 'Tap the jar to see what’s inside ♡' : 'Every small step fills your jar. ♡'}
         </AppText>
       </View>
 
