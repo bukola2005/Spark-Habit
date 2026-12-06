@@ -1,72 +1,112 @@
 # Spark Habit — Decision Log
 
-Product decisions made after reviewing `01-foundation-proposal.md`.
+Product and technical decisions made after reviewing `01-foundation-proposal.md`.
 Where this file and the proposal disagree, **this file wins**.
 
 Status key: ✅ decided · 🟡 default taken (change it if you disagree) · ❓ still open
 
 ---
 
+## ✅ D0. Platform: React Native + Expo (Android first) instead of a PWA
+**Why:** the external-app feature (D8) needs things a website is never allowed to do:
+- see which apps are installed
+- open another app directly from a notification tap
+
+An Android app can do both. Native apps can also schedule reminders **on the phone itself**, which a PWA can't (it would need a push server), and they make home-screen widgets possible later.
+
+**Why React Native and not Flutter:** it keeps React and JavaScript. Flutter would mean learning a new language (Dart) as well as a new platform.
+
+**Laptop/tablet:** Expo builds a **web version from the same code**, so cross-device use is kept. Android-only features (app links, installed-app search) are hidden on the web.
+
+**What changed from the proposal:**
+| Proposal (PWA) | Now (Expo) |
+|---|---|
+| Vite | Expo's bundler (Metro) |
+| React Router | Expo Router (file-based routes in `src/app/`) |
+| Tailwind CSS | React Native `StyleSheet` + `src/theme/tokens.js` (see D10) |
+| IndexedDB (Dexie) | On-device SQLite (`expo-sqlite`). Decided in Phase 6 |
+| Service worker + Web Push | Local scheduled notifications (`expo-notifications`). Phase 7 |
+| Vercel hosts the app | Vercel hosts the **web version**. The Android app ships through the Play Store |
+
+Unchanged: Supabase (Auth, Postgres, RLS, Storage), the schema, the sync design and the security rules.
+
 ## ✅ D1. Habit limit
 - **Maximum 5 active habits: hard rule**, enforced in the database.
-- **Minimum 3: recommendation only.** Onboarding suggests three. The app never blocks having fewer.
+- **Minimum 3: recommendation only.**
 
 ## ✅ D2. Streaks
-- **A classic streak.** It counts consecutive **scheduled** days completed. A day the habit isn't scheduled (for example, Saturday for a weekday habit) never breaks it.
-- It's a **separate widget**, mainly so the yearly Spark Wrap can report the **longest streak**.
-- The streak **never affects the jar.** A broken streak removes no marbles.
-- It's **calculated from `habit_logs`**, not stored, so it can't drift out of sync.
-- ❓ Does a deliberate **skip** break the streak? See open questions.
+- **A classic streak**, counted on **scheduled** days only. Days the habit isn't scheduled never break it.
+- It's a separate widget whose main purpose is the **longest streak** in Spark Wrap.
+- It **never affects the jar.**
+- It's calculated from `habit_logs`, not stored.
+
+## 🟡 D2b. Skipping
+- A user may **skip** a scheduled day. A skip **doesn't break** the streak.
+- **Two skips in a row aren't allowed.** After a skipped day, the next scheduled day offers only done/not done.
+- Not doing a habit and not skipping it = a missed day. The streak resets, but **no marbles are ever removed.**
+- No "reason" field for now (it adds friction). We can revisit later.
 
 ## ✅ D3. One log per habit per day
-- One completed day = one marble. Skipping or missing a day never removes earlier marbles.
+One completed day = one marble.
 
 ## ✅ D4. Marking past days
-- Users can mark **today and up to 7 days back**, never before the cycle started and never in the future.
-- The app enforces the exact rule. The database also enforces a slightly generous version (it doesn't know the user's time zone exactly).
-- **Future AI paper-tracker import** is a separate path and may bring in older records, after the user reviews them. To prepare for it cheaply, `habit_logs` gets a **`source`** column (`app` now, `import` later). No import feature is built now.
+Users can mark **today and up to 7 days back**, never before the cycle started and never in the future. The future paper-tracker import uses `habit_logs.source = 'import'`.
 
 ## ✅ D5. Sign-in: Continue with Google
-- Uses Supabase Auth's Google provider.
-- Setup needs a Google Cloud OAuth client. Its **client secret goes into the Supabase dashboard only**, never into this repo or any `VITE_` variable.
-- To test: sign-in from an **installed** PWA on iPhone, where the OAuth redirect can return to Safari instead of the app. Android is generally fine.
+This is now a **native** Google sign-in on Android, set up in Phase 2.
 
 ## ✅ D6. Memories
-- Memories get **their own tab**, **grouped by habit**. Each habit's photos stay in its own collection.
-- Every photo shows a small caption with the **habit name and the date it was taken**.
-- ❓ Exact layout: see open questions.
+- Its own **tab**.
+- **One row per habit, swiped sideways** (carousel), like the "Stories" reference.
+- Tapping a habit opens **its timeline** with dates and times, like the "Leaves" reference.
+- Each photo shows the habit name and the date it was taken.
 
 ## ✅ D7. Visual direction
-- **Palette direction: beige/cream + calm green**, as in the AI concept board.
-- **Add-habit screen:** follows the layout of the "New habit" reference (large name field, weekday chips, reminder toggle, one main button), in the beige/green palette.
-  - Its "Add amount" field is **not** in the MVP, because one log per day has no amounts.
-- **Still not final:** exact colour values, typography, logo, mascot. The concept board's mascot isn't approved.
+- **Palette:** beige/cream + calm green, from the AI concept board. Values are in `src/theme/tokens.js` and are provisional.
+- **Logo:** the words **"Spark Habit"** for now. A jar logo risks looking like a game, so it's undecided.
+- **Mascot:** undecided. The current idea is a cute marble that bounces, maybe with arms and legs. Nothing gets built until it's chosen.
+- **Font:** clean, not chunky, like the concept board. **Candidates:** Plus Jakarta Sans (current placeholder), Outfit, Urbanist, DM Sans. ❓ Awaiting your pick.
+- **Add-habit screen:** follows the "New habit" reference layout, in our palette, without "Add amount".
 
-## ✅ D8. External app shortcuts (e.g. Medito)
-- **In scope.** A habit can store an optional **`app_link`**.
-- Reminder notification → opens the linked app → the user returns and marks the habit done **manually**.
-- Opening the app never counts as completion.
-- Feasibility depends on the device (see "App link: how it can work" in the conversation summary below). We'll run a **small test on your real phone** before building the full feature in Phase 7.
+## ✅ D8. External app shortcuts (e.g. Medito): Android
+- When creating a habit, the user **types an app name**. The app searches the **apps installed on the phone**.
+- **Not installed:** offer to open the **Play Store search** for that name.
+- **Reminder notification tap opens the linked app directly.** On Android, Spark Habit may flash for a split second first, which avoids writing custom native code. Removing even that flash is a possible later refinement.
+- The user comes back and marks the habit done **manually**. Opening the app never counts as completion.
+- **Technical notes:**
+  - Listing installed apps and launching them needs a small native module, so the app must run as an Expo **development build**, not Expo Go, from Phase 7.
+  - We'll use Android's launcher-app query rather than the restricted "see all apps" permission, which Google Play reviews strictly.
+  - We'll check Play policy again before publishing.
+- **Web version:** the app-link field is hidden.
 
-## 🟡 D9. Defaults taken
-| Topic | Default |
+## ✅ D9. Habit lifecycle and offline
+| Topic | Decision |
 |---|---|
-| Frequency | Specific weekdays (all seven = daily). No "X times a week" in the MVP. |
-| Pause | Allowed. Resuming moves the cycle's end date later by the number of paused days. |
-| End vs delete | "End/archive" keeps everything. "Delete permanently" is separate, needs confirmation, and removes photos too. |
-| Offline | Logging (complete / skip / undo) works offline. Creating or editing habits and uploading photos need a connection. |
+| Frequency | Specific weekdays (all seven = daily) |
+| Pause | Allowed. Resuming moves the end date later by the paused days (🟡 default) |
+| End vs delete | "End habit" keeps everything. "Delete permanently" is a separate action |
+| Offline | Ticking habits works offline. Creating habits and uploading photos need a connection |
+
+## 🟡 D10. Styling: StyleSheet + tokens, not Tailwind (for now)
+Tailwind on React Native needs a translation library (NativeWind). Its compatibility with this Expo version (SDK 58) couldn't be confirmed, and it adds another layer to debug. React Native's own `StyleSheet` is closer to plain CSS-in-JS and is what Expo's templates use. All colours, spacing and fonts still come from one place: `src/theme/`. We can switch to NativeWind later if you miss Tailwind.
+
+## 🟡 D11. The jar: seasons and a shelf
+- **One jar per season** of 3 months. 🟡 Seasons follow the calendar: Jan–Mar, Apr–Jun, Jul–Sep, Oct–Dec.
+- A marble goes into the jar of the season its log date falls in.
+- When a season ends, its jar moves to **the shelf**. Nothing is ever deleted.
+- **4 jars a year**, which Spark Wrap can show.
+- A **total marble count** across all time is also kept.
+- Ticking a habit shows a **marble dropping into the jar** on the Today screen, not only on the Progress widget. (Animation: Phase 10. A simple version: Phase 4.)
+- ❓ **How growth is shown:** "+1 marble" and a count vs a percentage of the jar filled. See the conversation.
 
 ---
 
 ## ❓ Open questions
-1. **Skip vs streak:** does a deliberate skip break the streak, or pause it (neither breaks nor extends it)?
-2. **Memories tab layout:** one row per habit you swipe sideways through (like the "Stories" reference), with each habit opening a dated timeline (like the "Leaves" reference)?
-3. **The jar over time:** see the "Jar and the 3-month cap" note in the conversation.
-4. **Supabase region:** where are most of your users?
-
----
+1. Font choice (A–D).
+2. Jar: count vs percentage.
+3. Supabase region.
 
 ## Schema changes from the proposal
-- `habits.app_link` (text, nullable): the external app or website link
+- `habits.app_link` (text, nullable). On Android, this stores the linked app's package name.
 - `habit_logs.source` (text, default `app`, CHECK `app` | `import`)
-- Streaks need **no new table**. They're derived from `habit_logs`.
+- The skip rule (D2b) is enforced in the app and checked again in the database (Phase 3).
