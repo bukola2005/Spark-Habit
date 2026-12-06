@@ -31,7 +31,85 @@ export const sampleHabits = [
   { id: 'journal', name: 'Journal', description: 'A few lines before bed', icon: 'create-outline', color: 'honey', doneToday: false, history: makeHistory(5, 0.45) },
 ];
 
-/** Colours of the marbles already in this season's jar (before today). */
-export const sampleSeasonMarbles = Array.from({ length: 22 }, (_, i) =>
-  sampleHabits[(i * 3 + Math.floor(i / 4)) % sampleHabits.length].color,
-);
+/** First day of the season (calendar quarter) that `date` falls in. */
+export function seasonStart(date = new Date()) {
+  return new Date(date.getFullYear(), Math.floor(date.getMonth() / 3) * 3, 1);
+}
+
+/** Every completed day between two dates, as marble colours, oldest first. */
+export function marblesBetween(from, to) {
+  const out = [];
+  for (let d = new Date(from); d < to; d.setDate(d.getDate() + 1)) {
+    const key = dayKey(d);
+    for (const h of sampleHabits) if (h.history.has(key)) out.push(h.color);
+  }
+  return out;
+}
+
+/**
+ * Marbles already in this season's jar (before today). Calculated from the
+ * same history the cards and Progress use, so every screen agrees.
+ */
+const today0 = new Date();
+today0.setHours(0, 0, 0, 0);
+export const sampleSeasonMarbles = marblesBetween(seasonStart(today0), today0);
+
+/** Find a sample habit by id. */
+export function sampleHabit(id) {
+  return sampleHabits.find((h) => h.id === id) ?? sampleHabits[0];
+}
+
+function daysAgo(n, hour = 8, minute = 15) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  d.setHours(hour, minute, 0, 0);
+  return d;
+}
+
+/**
+ * Sample photo memories. `photos` is how many pictures the moment has;
+ * the preview draws soft placeholder tiles instead of real photos.
+ */
+export const sampleMemories = {
+  read: [
+    { id: 'r1', date: daysAgo(1, 21, 30), caption: 'Finished chapter seven before bed.', photos: 3 },
+    { id: 'r2', date: daysAgo(5, 9, 10), caption: 'Sunday reading spot by the window.', photos: 1 },
+    { id: 'r3', date: daysAgo(12, 18, 45), caption: 'A new book from the library.', photos: 2 },
+    { id: 'r4', date: daysAgo(26, 20, 5), caption: 'First page of the cycle.', photos: 1 },
+  ],
+  exercise: [
+    { id: 'e1', date: daysAgo(2, 7, 0), caption: 'Morning walk, 20 minutes.', photos: 3 },
+    { id: 'e2', date: daysAgo(6, 18, 30), caption: 'Leg day done.', photos: 1 },
+    { id: 'e3', date: daysAgo(15, 6, 40), caption: 'Sunrise on the way to the gym.', photos: 2 },
+  ],
+  meditate: [
+    { id: 'm1', date: daysAgo(1, 6, 50), caption: 'Ten quiet minutes with tea.', photos: 1 },
+    { id: 'm2', date: daysAgo(9, 22, 0), caption: 'Evening wind-down.', photos: 2 },
+  ],
+  water: [{ id: 'w1', date: daysAgo(3, 13, 20), caption: 'New bottle, new habit.', photos: 1 }],
+  journal: [],
+};
+
+/** Past season jars for the shelf (newest first). */
+const lastSeason = new Date(seasonStart(today0));
+lastSeason.setMonth(lastSeason.getMonth() - 3);
+const lastSeasonColors = marblesBetween(lastSeason, seasonStart(today0));
+const monthName = (d) => d.toLocaleDateString('en-GB', { month: 'short' });
+const lastSeasonEnd = new Date(lastSeason.getFullYear(), lastSeason.getMonth() + 2, 1);
+export const sampleShelf = [
+  {
+    id: 'last',
+    label: `${monthName(lastSeason)} – ${monthName(lastSeasonEnd)}`,
+    marbles: lastSeasonColors.length,
+    colors: lastSeasonColors,
+  },
+];
+
+/** Where each sample habit is in its current cycle. */
+export const sampleCycles = {
+  read: { day: 24, length: 30, label: '1 month' },
+  exercise: { day: 10, length: 61, label: '2 months' },
+  meditate: { day: 6, length: 10, label: '10 days' },
+  water: { day: 40, length: 92, label: '3 months' },
+  journal: { day: 3, length: 7, label: '7 days' },
+};

@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import Svg, {
-  Circle,
   ClipPath,
   Defs,
   Ellipse,
@@ -11,7 +10,8 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 
-import { colors, habitColors } from '@/theme/tokens';
+import Marble, { MarbleGradients } from '@/features/progress/Marble';
+import { colors } from '@/theme/tokens';
 
 /**
  * The Progress Jar, drawn with SVG so the marbles reflect a real count.
@@ -27,16 +27,6 @@ import { colors, habitColors } from '@/theme/tokens';
  * oldest first, so each marble shows which habit it came from.
  */
 
-/** Mix a hex colour towards white (amount > 0) or black (amount < 0). */
-function shade(hex, amount) {
-  const n = parseInt(hex.slice(1), 16);
-  const target = amount > 0 ? 255 : 0;
-  const mix = (c) => Math.round(c + (target - c) * Math.abs(amount));
-  const r = mix(n >> 16);
-  const g = mix((n >> 8) & 255);
-  const b = mix(n & 255);
-  return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
-}
 
 const VIEW_W = 200;
 const VIEW_H = 230;
@@ -88,15 +78,8 @@ export default function JarIllustration({ marbles = [], size = 180 }) {
       accessibilityLabel={`Progress jar holding ${marbles.length} marbles`}
     >
       <Defs>
-        {/* One glassy gradient per habit colour: light top-left, deeper edge */}
-        {Object.entries(habitColors).map(([name, hex]) => (
-          <RadialGradient key={name} id={`m-${name}`} cx="35%" cy="30%" r="75%">
-            <Stop offset="0" stopColor={shade(hex, 0.7)} />
-            <Stop offset="0.45" stopColor={shade(hex, 0.15)} />
-            <Stop offset="1" stopColor={shade(hex, -0.3)} />
-          </RadialGradient>
-        ))}
-        <RadialGradient id="glass" cx="50%" cy="40%" r="70%">
+        <MarbleGradients />
+        <RadialGradient id="jarGlass" cx="50%" cy="40%" r="70%">
           <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.55" />
           <Stop offset="1" stopColor="#F1EADB" stopOpacity="0.35" />
         </RadialGradient>
@@ -109,22 +92,20 @@ export default function JarIllustration({ marbles = [], size = 180 }) {
       <Ellipse cx="100" cy="224" rx="78" ry="6" fill="#5B4A2C" opacity="0.10" />
 
       {/* Glass body */}
-      <Path d={BODY} fill="url(#glass)" />
+      <Path d={BODY} fill="url(#jarGlass)" />
 
       {/* Marbles, clipped so none poke outside the glass */}
       <G clipPath="url(#inside)">
         {placed.map((m, i) => (
-          <G key={i}>
-            <Circle cx={m.x} cy={m.y} r={R} fill={`url(#m-${m.tone})`} />
-            <Ellipse
-              cx={m.x - R * 0.35}
-              cy={m.y - R * 0.42}
-              rx={R * 0.28}
-              ry={R * 0.18}
-              fill="#FFFFFF"
-              opacity="0.75"
-            />
-          </G>
+          <Marble
+            key={i}
+            x={m.x}
+            y={m.y}
+            r={R}
+            tone={m.tone}
+            rotate={(i * 137) % 360}
+            sparkle={i % 7 === 3}
+          />
         ))}
       </G>
 
@@ -148,7 +129,7 @@ export default function JarIllustration({ marbles = [], size = 180 }) {
       />
 
       {/* Neck and lid */}
-      <Rect x="66" y="36" width="68" height="16" rx="4" fill="url(#glass)" stroke="#CDBF9F" strokeWidth="2" />
+      <Rect x="66" y="36" width="68" height="16" rx="4" fill="url(#jarGlass)" stroke="#CDBF9F" strokeWidth="2" />
       <Rect x="58" y="14" width="84" height="24" rx="7" fill="#A8977A" />
       <Rect x="58" y="14" width="84" height="8" rx="4" fill="#BBAA8B" />
 

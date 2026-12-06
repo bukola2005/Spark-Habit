@@ -35,6 +35,9 @@ export default function RootLayout() {
       >
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="habits/new" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="habits/[id]" />
+        <Stack.Screen name="memories/[habitId]" />
+        <Stack.Screen name="wrap" />
         <Stack.Screen name="welcome" />
       </Stack>
     </>
