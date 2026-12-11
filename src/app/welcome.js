@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import AppText from '@/components/ui/AppText';
 import Leaves from '@/components/ui/Leaves';
 import Screen from '@/components/ui/Screen';
+import { useAuth } from '@/features/auth/AuthProvider';
 import GlassMarble from '@/features/brand/GlassMarble';
 import { colors, radius, spacing } from '@/theme/tokens';
 
@@ -12,10 +14,35 @@ import { colors, radius, spacing } from '@/theme/tokens';
  * Welcome: the first screen a new user sees. Follows the concept board:
  * the name (our logo for now), the tagline, a spinning glass marble
  * (the heart of the app) and one clear action.
- * "Get Started" will begin Google sign-in in Phase 2.
+ * "Continue with Google" signs you in (or creates your account the
+ * first time). In preview mode (no Supabase yet) it just opens the app.
  */
 export default function WelcomeScreen() {
   const router = useRouter();
+  const { preview, signInWithGoogle } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState(null);
+
+  async function start() {
+    if (preview) {
+      router.replace('/');
+      return;
+    }
+    setProblem(null);
+    setBusy(true);
+    try {
+      await signInWithGoogle();
+      // Once signed in, the app moves to Home by itself (see _layout.js).
+    } catch (error) {
+      setProblem(
+        error.message?.includes('network')
+          ? 'No connection. Check your internet and try again.'
+          : 'Sign-in didn’t work. Please try again.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <Screen scroll={false}>
@@ -37,19 +64,31 @@ export default function WelcomeScreen() {
       <View style={styles.actions}>
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.replace('/')}
-          style={({ pressed }) => [styles.primary, pressed && { opacity: 0.9 }]}
+          accessibilityState={{ busy }}
+          disabled={busy}
+          onPress={start}
+          style={({ pressed }) => [styles.primary, (pressed || busy) && { opacity: 0.9 }]}
         >
-          <AppText variant="bodyStrong" style={{ color: colors.onPrimary }}>
-            Get Started
+          {busy ? (
+            <ActivityIndicator color={colors.onPrimary} />
+          ) : (
+            <>
+              <Ionicons name="logo-google" size={18} color={colors.onPrimary} />
+              <AppText variant="bodyStrong" style={{ color: colors.onPrimary }}>
+                Continue with Google
+              </AppText>
+            </>
+          )}
+        </Pressable>
+        {problem ? (
+          <AppText variant="caption" style={[styles.center, styles.error]} accessibilityLiveRegion="polite">
+            {problem}
           </AppText>
-          <Ionicons name="arrow-forward" size={18} color={colors.onPrimary} />
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => router.replace('/')} style={styles.signIn}>
-          <AppText variant="bodyStrong">Sign In</AppText>
-        </Pressable>
+        ) : null}
         <AppText variant="caption" muted style={styles.center}>
-          Preview: Google sign-in arrives in Phase 2.
+          {preview
+            ? 'Preview mode: opens the app with sample habits.'
+            : 'New here? This creates your account. Your habits stay private to you.'}
         </AppText>
       </View>
     </Screen>
@@ -66,7 +105,12 @@ const styles = StyleSheet.create({
     letterSpacing: -1,
   },
   indent: { marginLeft: 36 },
-  tagline: { textAlign: 'center', fontFamily: 'Outfit_400Regular', fontSize: 20, lineHeight: 28 },
+  tagline: {
+    textAlign: 'center',
+    fontFamily: 'Outfit_400Regular',
+    fontSize: 20,
+    lineHeight: 28,
+  },
   mascot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   actions: { alignItems: 'center', gap: spacing.sm, paddingBottom: spacing.md },
   primary: {
@@ -80,6 +124,6 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     marginHorizontal: spacing.xl,
   },
-  signIn: { padding: spacing.md },
   center: { textAlign: 'center' },
+  error: { color: '#A63D28' }, // a darker coral, readable on cream
 });

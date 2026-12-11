@@ -162,3 +162,12 @@ Welcome · Home (plus a first-day empty state) · New habit · Habit detail (str
 - **The jar is an open glass mason jar with no lid**, after the user's hand-drawn reference: wide mouth with a rim, neck threads, measuring lines on the side, and sparkles above.
 - **Ticking a habit drops a marble in** through the opening, in that habit's colour, with a little bounce.
 - 🟡 The Spark mascot is no longer on Welcome; it's still used on empty states, the Progress tip and Wrap. Keep it there or retire it?
+
+## ✅ D20. Phase 2: sign-in and database
+- **One button, "Continue with Google"**, replaces "Get Started" and "Sign In". With Google-only sign-in both did the same thing, and one clear action is kinder. It creates the account the first time.
+- **Sign-in flow:** Supabase OAuth with **PKCE**, opened in a secure in-app browser, returning to `sparkhabit://auth/callback`. It works in Expo Go and needs no extra native module. (Native Google sign-in can replace it later if we want the Android account picker sheet.)
+- **The database enforces the product rules**, not just the app: max 5 active habits, one log per habit per day, up to 7 days back, cycles of at most 3 months, newest change wins. RLS on every table, and photos in a private bucket, one folder per person.
+- **Privacy detail:** the one-log-per-day rule is unique per (person, habit, day), so probing someone else's habit reveals nothing.
+- **Preview mode:** with no Supabase settings, the app opens with sample data, so the design can still be shown.
+- Sign-in is kept on the phone in the app's private storage. The Supabase **secret key** and the **Google client secret** never go in the app or in GitHub.
+- 🟡 **Android package name** (e.g. `com.sparkhabit.app`): needed before the first real install build, and it can't be changed after publishing. Your choice.
