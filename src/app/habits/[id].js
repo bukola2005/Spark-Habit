@@ -89,7 +89,7 @@ export default function HabitDetailScreen() {
 
       <View style={styles.cheer}>
         <AppText variant="bodyStrong" style={styles.center}>
-          {done ? "Today's marble is in your jar " : "Keep going! You're on track "}
+          {done ? "Today's shell is in your tide pool " : "Keep going! You're on track "}
         </AppText>
         <Ionicons name="heart" size={16} color={colors.primary} />
       </View>
@@ -99,7 +99,7 @@ export default function HabitDetailScreen() {
         <View style={styles.divider} />
         <Stat value={longestStreak(doneKeys)} label="Longest streak" />
         <View style={styles.divider} />
-        <Stat value={doneKeys.size} label="Marbles" />
+        <Stat value={doneKeys.size} label="Shells" />
       </Card>
 
       <Card style={styles.section}>
@@ -109,7 +109,7 @@ export default function HabitDetailScreen() {
         <MonthCalendar
           size={38}
           dayStyle={(key, date) => {
-            if (date > new Date() && key !== todayKey) return { background: 'transparent', text: '#B9B39C' };
+            if (date > new Date() && key !== todayKey) return { background: 'transparent', text: '#A7B4BD' };
             return doneKeys.has(key)
               ? { background: color, text: '#FFFFFF', label: 'done' }
               : { background: `${color}1F`, text: colors.text };
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   stats: { flexDirection: 'row', paddingVertical: spacing.md, paddingHorizontal: spacing.sm },
   stat: { flex: 1, alignItems: 'center', gap: 2 },
-  statValue: { fontSize: 26, lineHeight: 32, fontFamily: 'Outfit_500Medium' },
+  statValue: { fontSize: 26, lineHeight: 32, fontFamily: 'Fraunces_600SemiBold' },
   divider: { width: 1, backgroundColor: colors.border },
   section: { gap: spacing.md },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

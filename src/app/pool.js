@@ -1,49 +1,50 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs } from 'react-native-svg';
 
 import AppText from '@/components/ui/AppText';
 import Screen from '@/components/ui/Screen';
-import { sampleHabit, sampleHabits, sampleSeasonLog } from '@/dev/sampleData';
-import Marble, { MarbleGradients } from '@/features/progress/Marble';
-import JarIllustration, { visibleIndices } from '@/features/progress/JarIllustration';
+import { sampleHabit, sampleHabits, sampleSeasonLog, sampleSeasonPearls } from '@/dev/sampleData';
+import Shell, { ShellGradients } from '@/features/pool/Shell';
+import TidePool, { visibleIndices } from '@/features/pool/TidePool';
 import useSvgId from '@/lib/useSvgId';
 import { colors, habitColors, radius, shadow, spacing } from '@/theme/tokens';
 
 /**
- * Inside your jar: every marble is one day you did one habit.
- * Tap a marble (or pick one at random) to see which habit and which day
- * it came from, plus a breakdown of what the jar is made of.
+ * Inside your tide pool: every shell is one day you did one habit, and
+ * every pearl a day you did them all. Tap a shell (or pick one at random)
+ * to see which habit and which day it came from, plus a breakdown of
+ * what the pool is made of.
  *
  * PREVIEW: sample data until Phase 3.
  */
-export default function JarScreen() {
+export default function PoolScreen() {
   const router = useRouter();
   const [selected, setSelected] = useState(null);
   const uid = useSvgId();
+  const { width } = useWindowDimensions();
+  const poolSize = Math.min(width, 720) - spacing.lg * 2;
 
-  // This season's marbles, plus today's ticks.
+  // This season's shells, plus today's ticks.
   const log = useMemo(() => {
     const today = new Date();
-    const todays = sampleHabits
-      .filter((h) => h.doneToday)
-      .map((h) => ({ habitId: h.id, color: h.color, date: today }));
+    const todays = sampleHabits.filter((h) => h.doneToday).map((h) => ({ habitId: h.id, color: h.color, date: today }));
     return [...sampleSeasonLog, ...todays];
   }, []);
   const colorsList = useMemo(() => log.map((m) => m.color), [log]);
 
-  const marble = selected == null ? null : log[selected];
-  const habit = marble ? sampleHabit(marble.habitId) : null;
+  const shell = selected == null ? null : log[selected];
+  const habit = shell ? sampleHabit(shell.habitId) : null;
 
-  // How many marbles each habit added, biggest first.
+  // How many shells each habit added, biggest first.
   const breakdown = sampleHabits
     .map((h) => ({ habit: h, count: log.filter((m) => m.habitId === h.id).length }))
     .sort((a, b) => b.count - a.count);
 
   function pickRandom() {
-    // Only marbles you can see in the jar, so the ring can show it.
+    // Only shells you can see in the pool, so the ring can show it.
     const visible = visibleIndices(log.length);
     setSelected(visible[Math.floor(Math.random() * visible.length)]);
   }
@@ -62,24 +63,31 @@ export default function JarScreen() {
       </View>
 
       <View style={{ gap: 2 }}>
-        <AppText variant="title">Inside your jar</AppText>
+        <AppText variant="title">Inside your tide pool</AppText>
         <AppText muted>
-          Oct – Dec · {log.length} marbles. Each one is a day you showed up.
+          Oct – Dec · {log.length} shells and {sampleSeasonPearls} pearls. Each shell is a day you showed up; each
+          pearl, a day you did everything.
         </AppText>
       </View>
 
-      <View style={styles.jarWrap}>
-        <JarIllustration marbles={colorsList} size={280} selected={selected} onMarblePress={setSelected} />
+      <View style={styles.poolWrap}>
+        <TidePool
+          shells={colorsList}
+          pearls={sampleSeasonPearls}
+          size={poolSize}
+          selected={selected}
+          onShellPress={setSelected}
+        />
       </View>
 
       <View style={styles.detail}>
-        {marble ? (
+        {shell ? (
           <>
             <Svg width={64} height={64} viewBox="0 0 64 64">
               <Defs>
-                <MarbleGradients uid={uid} />
+                <ShellGradients uid={uid} />
               </Defs>
-              <Marble x={32} y={32} r={28} tone={marble.color} rotate={(selected * 137) % 360} sparkle uid={uid} />
+              <Shell x={32} y={30} r={24} tone={shell.color} uid={uid} shine />
             </Svg>
             <View style={{ flex: 1, gap: 2 }}>
               <View style={styles.habitLine}>
@@ -87,10 +95,10 @@ export default function JarScreen() {
                 <AppText variant="heading">{habit.name}</AppText>
               </View>
               <AppText muted>
-                {marble.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+                {shell.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
               </AppText>
               <AppText variant="caption" muted>
-                Marble {selected + 1} of {log.length}
+                Shell {selected + 1} of {log.length}
               </AppText>
             </View>
             <Link href={`/habits/${habit.id}`} asChild>
@@ -103,7 +111,7 @@ export default function JarScreen() {
           <>
             <Ionicons name="hand-left-outline" size={22} color={colors.textMuted} />
             <AppText muted style={{ flex: 1 }}>
-              Tap any marble to see which habit and which day it came from.
+              Tap any shell to see which habit and which day it came from.
             </AppText>
           </>
         )}
@@ -112,19 +120,22 @@ export default function JarScreen() {
       <Pressable onPress={pickRandom} accessibilityRole="button" style={styles.randomButton}>
         <Ionicons name="shuffle" size={20} color={colors.onPrimary} />
         <AppText variant="bodyStrong" style={{ color: colors.onPrimary }}>
-          Pick a random marble
+          Pick a random shell
         </AppText>
       </Pressable>
 
       <View style={styles.card}>
-        <AppText variant="heading">What's in your jar</AppText>
+        <AppText variant="heading">What's in your pool</AppText>
         {breakdown.map(({ habit: h, count }) => (
           <View key={h.id} style={styles.row}>
             <View style={[styles.dot, { backgroundColor: habitColors[h.color] }]} />
             <AppText style={{ flex: 1 }}>{h.name}</AppText>
             <View style={styles.track}>
               <View
-                style={[styles.fill, { width: `${(count / breakdown[0].count) * 100}%`, backgroundColor: habitColors[h.color] }]}
+                style={[
+                  styles.fill,
+                  { width: `${(count / breakdown[0].count) * 100}%`, backgroundColor: habitColors[h.color] },
+                ]}
               />
             </View>
             <AppText variant="bodyStrong" style={styles.count}>
@@ -144,7 +155,7 @@ export default function JarScreen() {
 const styles = StyleSheet.create({
   topBar: { flexDirection: 'row' },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  jarWrap: { alignItems: 'center' },
+  poolWrap: { alignItems: 'center' },
   detail: {
     flexDirection: 'row',
     alignItems: 'center',

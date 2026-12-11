@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { shade } from '@/features/progress/Marble';
+import { shade } from '@/lib/color';
 import useSvgId from '@/lib/useSvgId';
 import { habitColors, radius } from '@/theme/tokens';
 
@@ -12,7 +12,7 @@ import { habitColors, radius } from '@/theme/tokens';
  * draws a soft gradient in the habit's colour with the habit's icon,
  * so layouts can be judged without using anyone's real photos.
  */
-export default function PhotoTile({ color = 'sage', icon = 'image-outline', seed = 0, style }) {
+export default function PhotoTile({ color = 'seaglass', icon = 'image-outline', seed = 0, style }) {
   const hex = habitColors[color];
   const id = `${useSvgId()}photo`;
   const angle = seed % 2;

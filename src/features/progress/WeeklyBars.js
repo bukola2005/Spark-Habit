@@ -5,7 +5,7 @@ import AppText from '@/components/ui/AppText';
 import { colors, radius } from '@/theme/tokens';
 
 /**
- * "Marbles per week": one bar per week, newest on the right.
+ * "Shells per week": one bar per week, newest on the right.
  * One series, so one colour; this week is drawn in Deep Olive to stand out.
  * Tap a bar to read its exact number (there's no hover on a phone).
  */
@@ -19,7 +19,7 @@ export default function WeeklyBars({ weeks, height = 120 }) {
       <AppText variant="caption" muted accessibilityLiveRegion="polite">
         {current.label}:{' '}
         <AppText variant="caption" style={{ color: colors.text, fontFamily: 'Outfit_600SemiBold' }}>
-          {current.value} marbles
+          {current.value} shells
         </AppText>
       </AppText>
       <View style={[styles.bars, { height }]}>
@@ -30,7 +30,7 @@ export default function WeeklyBars({ weeks, height = 120 }) {
               key={w.label}
               onPress={() => setSelected(i)}
               accessibilityRole="button"
-              accessibilityLabel={`${w.label}: ${w.value} marbles`}
+              accessibilityLabel={`${w.label}: ${w.value} shells`}
               // The touch area is the whole column, bigger than the bar itself.
               style={styles.column}
             >

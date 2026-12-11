@@ -67,5 +67,5 @@ const styles = StyleSheet.create({
   column: { gap: GAP },
   cell: { width: CELL, height: CELL, borderRadius: 3 },
   future: { backgroundColor: 'transparent' },
-  today: { borderWidth: 1.5, borderColor: '#26301F' },
+  today: { borderWidth: 1.5, borderColor: '#0E2A3D' },
 });

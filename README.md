@@ -1,4 +1,4 @@
-# Spark Habit
+# Little Cove
 
 *Small efforts. Meaningful progress.*
 
@@ -22,7 +22,7 @@ npm start
   locally; it never touches your Supabase project).
 
 The browser build (`npm run build:web`) is only used to take design-preview
-screenshots. Spark Habit is not a web app.
+screenshots. Little Cove is not a web app.
 
 ## Project structure
 
@@ -34,7 +34,8 @@ src/
     welcome.js    Welcome / Continue with Google
     auth/         Where Google sends you back after signing in
   components/ui/  Shared building blocks: AppText, Button, Card, Screen, EmptyState
-  features/       Feature code: auth, habits, progress (jar, marbles), memories, mascot
+  features/       Feature code: auth, habits, pool (tide pool, shells, pearls), today
+                  (week strip), progress, memories, brand (cove scene), mascot (Kai)
   lib/            supabase.js (the one database connection) and pure logic: dates, stats
   dev/            Sample data for design previews (deleted in Phase 3)
   theme/          tokens.js (colours, spacing, radius) and fonts.js

@@ -11,7 +11,7 @@ import { colors, habitColors, radius, shadow, spacing } from '@/theme/tokens';
 
 /**
  * New habit. Layout follows the "New habit" reference, with the concept
- * board's habit type, duration and 5-habit notice, in Spark Habit colours.
+ * board's habit type, duration and 5-habit notice, in Little Cove colours.
  *
  * PREVIEW: the form works on screen, but "Save Habit" doesn't store
  * anything until Phase 3.
@@ -43,7 +43,7 @@ export default function NewHabitScreen() {
   const [duration, setDuration] = useState('1m');
   const [showDurations, setShowDurations] = useState(false);
   const [days, setDays] = useState([true, true, true, true, true, true, true]);
-  const [color, setColor] = useState('sage');
+  const [color, setColor] = useState('seaglass');
   const [reminder, setReminder] = useState(true);
 
   const everyDay = days.every(Boolean);
@@ -249,7 +249,7 @@ export default function NewHabitScreen() {
           <Switch
             value={reminder}
             onValueChange={setReminder}
-            trackColor={{ false: '#D9D1C1', true: colors.primary }}
+            trackColor={{ false: '#C9D6DE', true: colors.primary }}
             thumbColor="#FFFFFF"
             activeThumbColor="#FFFFFF"
           />
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 1.5,
-    borderColor: '#9C9483',
+    borderColor: '#8FA0AC',
     alignItems: 'center',
     justifyContent: 'center',
   },

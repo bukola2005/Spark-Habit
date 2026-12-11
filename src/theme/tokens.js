@@ -1,48 +1,54 @@
 /**
- * Design tokens: the single source of visual values for Spark Habit.
+ * Design tokens: the single source of visual values for Little Cove.
  *
- * BRAND PALETTE (approved):
- *   Sage Green       #9DA360
- *   Soft Cream       #FDF6E4
- *   Deep Olive Green #3C441B
- *   Warm Beige       #DFD3A5
- * Every other value here is a lighter/darker step of those four.
+ * BRAND PALETTE (approved, "Cove" colour card + the user's sea photos):
+ *   Deep Sea   #006BBB   main buttons, active states
+ *   Sky Water  #30A0E0   soft fills, progress
+ *   Sun        #FFC872   warm highlights (never text)
+ *   Sand       #FFE3B3   pills, badges, the beach
+ *   Lagoon     #3FC9B8   the turquoise of the cave water (accents)
+ *   Ink        #0E2A3D   text: a deep night-sea navy
+ * Every other value here is a lighter/darker step of those.
  * Components refer to tokens by role ("surface", "primary"), never raw hex.
  */
 
 export const brand = {
-  sage: '#9DA360',
-  cream: '#FDF6E4',
-  olive: '#3C441B',
-  beige: '#DFD3A5',
+  deepSea: '#006BBB',
+  sky: '#30A0E0',
+  sun: '#FFC872',
+  sand: '#FFE3B3',
+  lagoon: '#3FC9B8',
+  ink: '#0E2A3D',
 };
 
 export const colors = {
-  // Backgrounds
-  background: brand.cream, // page background
-  backgroundDeep: '#F4EAD0', // edges of the soft background glow
-  surface: '#FFFCF4', // cards, inputs, tab bar (a touch lighter than cream)
-  surfaceMuted: '#F3ECD6', // subtle fills, chips
+  // Backgrounds: warm white sand, fading to a soft beach at the edges
+  background: '#FFF9F0',
+  backgroundDeep: '#FDEBD0',
+  surface: '#FFFFFF', // cards, inputs, tab bar
+  surfaceMuted: '#EEF5F8', // subtle fills, chips: a whisper of sea
 
-  // Greens
-  primary: brand.olive, // main buttons, active tab, ticks
-  onPrimary: '#FFFFFF', // text/icons on `primary`
-  primarySoft: brand.sage, // progress rings, soft fills
-  primaryTint: '#E9EBD2', // pale sage backgrounds
+  // Sea blues
+  primary: brand.deepSea, // main buttons, active tab, ticks (white text 5.5:1)
+  onPrimary: '#FFFFFF',
+  primarySoft: brand.sky, // progress rings, soft fills
+  primaryTint: '#E1F0FA', // pale water backgrounds
+  lagoon: brand.lagoon,
+  lagoonTint: '#DDF5F1',
 
-  // Warm accents
-  accent: '#EFE6C3', // beige pills ("Every small step…"), lighter step of Warm Beige
-  accentStrong: brand.beige, // badges, selected beige elements
-  spark: '#D9A430', // golden sparkle
-  sparkTint: '#F5EBCB', // soft gold badge background
-  heart: '#E07A66', // small heart in the encouragement pill
+  // Warm sun and sand accents
+  accent: '#FFF0D9', // sand pills ("Every small step…")
+  accentStrong: brand.sand, // badges, selected sand elements
+  spark: '#F0A92E', // sun sparkle (a deeper step of Sun so it shows on white)
+  sparkTint: '#FFF1D6',
+  heart: '#E0664F', // small coral heart
 
   // Text
-  text: '#2C3214', // main text (a deeper step of Deep Olive)
-  textMuted: '#666A4E', // secondary text (5:1 on cream, meets WCAG AA)
+  text: brand.ink,
+  textMuted: '#4F6474', // secondary text (5.9:1 on background, WCAG AA)
 
   // Lines
-  border: '#E9E0C4',
+  border: '#E7E2D8',
 };
 
 export const spacing = {
@@ -55,27 +61,38 @@ export const spacing = {
 };
 
 /**
- * Each habit picks one of these. Its marbles, heatmap and icon use it,
- * so you can tell habits apart at a glance (like HabitKit), while staying
- * soft enough to sit on the beige background.
+ * Each habit picks one of these. Its shells, history grid and icon use it,
+ * so you can tell habits apart at a glance.
+ *
+ * Checked with the dataviz palette validator on the surface colour:
+ * distinguishable for colour-blind users and from each other. Sun is light
+ * against white, so habit names are always shown as text too (colour is
+ * never the only way to tell habits apart).
  */
 export const habitColors = {
-  // Checked with the dataviz palette validator: distinguishable for
-  // colour-blind users and from each other. Habit names are always shown as
-  // text too, so colour is never the only way to tell habits apart.
-  sage: '#7E9437',
-  sky: '#2F79A8',
-  terracotta: '#D06A3A',
-  lavender: '#8662C0',
-  honey: '#C8971E',
-  rose: '#B84F7E',
+  ocean: '#1F6FB2',
+  coral: '#E0664F',
+  seaglass: '#1B9A8B',
+  lilac: '#8B63C9',
+  sun: '#D4961C',
+  shell: '#C4508A',
 };
 
-/** Soft, warm shadow for raised elements (rows, tab bar). */
+/** Friendly names for the colour picker (screen readers read these). */
+export const habitColorNames = {
+  ocean: 'Ocean blue',
+  coral: 'Coral',
+  seaglass: 'Sea glass',
+  lilac: 'Lilac',
+  sun: 'Sun gold',
+  shell: 'Pink shell',
+};
+
+/** Soft, cool shadow for raised elements (cards, tab bar). */
 export const shadow = {
-  shadowColor: '#4A4320',
-  shadowOpacity: 0.08,
-  shadowRadius: 12,
+  shadowColor: '#0E2A3D',
+  shadowOpacity: 0.07,
+  shadowRadius: 14,
   shadowOffset: { width: 0, height: 4 },
   elevation: 2, // Android uses `elevation` instead of shadow* properties
 };

@@ -12,7 +12,7 @@ const AuthContext = createContext(null);
 
 /** Where Google sends the person back after signing in. */
 export function authRedirectUri() {
-  // Installed app: sparkhabit://auth/callback  ·  Expo Go: exp://…/--/auth/callback
+  // Installed app: littlecove://auth/callback  ·  Expo Go: exp://…/--/auth/callback
   return makeRedirectUri({ path: 'auth/callback' });
 }
 

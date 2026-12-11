@@ -31,7 +31,7 @@ export default function StreakRing({ value, unit = 'Days', progress = 0, size = 
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </Svg>
-      <AppText style={{ fontSize: 44, lineHeight: 48, fontFamily: 'Outfit_500Medium' }}>{value}</AppText>
+      <AppText style={{ fontSize: 44, lineHeight: 50, fontFamily: 'Fraunces_600SemiBold' }}>{value}</AppText>
       <AppText muted>{unit}</AppText>
     </View>
   );

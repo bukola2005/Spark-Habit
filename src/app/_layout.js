@@ -60,7 +60,7 @@ function RootStack() {
         <Stack.Screen name="habits/[id]" />
         <Stack.Screen name="memories/[habitId]" />
         <Stack.Screen name="wrap" />
-        <Stack.Screen name="jar" />
+        <Stack.Screen name="pool" />
       </Stack.Protected>
       <Stack.Protected guard={!session} redirectTo="/">
         <Stack.Screen name="welcome" />

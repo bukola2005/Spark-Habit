@@ -1,19 +1,18 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import AppText from '@/components/ui/AppText';
-import Leaves from '@/components/ui/Leaves';
 import Screen from '@/components/ui/Screen';
 import { useAuth } from '@/features/auth/AuthProvider';
-import GlassMarble from '@/features/brand/GlassMarble';
+import CoveScene from '@/features/brand/CoveScene';
+import CoveKeeper from '@/features/mascot/CoveKeeper';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 /**
- * Welcome: the first screen a new user sees. Follows the concept board:
- * the name (our logo for now), the tagline, a spinning glass marble
- * (the heart of the app) and one clear action.
+ * Welcome: the first screen a new user sees. The name, the tagline, the
+ * cove (a calm, safe little bay) with Kai the keeper, and one clear action.
  * "Continue with Google" signs you in (or creates your account the
  * first time). In preview mode (no Supabase yet) it just opens the app.
  */
@@ -22,6 +21,9 @@ export default function WelcomeScreen() {
   const { preview, signInWithGoogle } = useAuth();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
+  const { width, height } = useWindowDimensions();
+  const sceneWidth = Math.min(width, 720) - spacing.lg * 2;
+  const sceneHeight = Math.min(sceneWidth * 0.95, height * 0.42);
 
   async function start() {
     if (preview) {
@@ -46,19 +48,21 @@ export default function WelcomeScreen() {
 
   return (
     <Screen scroll={false}>
-      <Leaves />
       <View style={styles.top}>
-        <View>
-          <AppText style={styles.wordmark}>Spark</AppText>
-          <AppText style={[styles.wordmark, styles.indent]}>Habit</AppText>
-        </View>
+        <AppText style={styles.wordmark} accessibilityRole="header">
+          Little Cove
+        </AppText>
         <AppText variant="heading" muted style={styles.tagline}>
           Small efforts.{'\n'}Meaningful progress.
         </AppText>
       </View>
 
-      <View style={styles.mascot}>
-        <GlassMarble size={230} />
+      <View style={styles.sceneWrap}>
+        <CoveScene width={sceneWidth} height={sceneHeight}>
+          <View style={styles.keeper}>
+            <CoveKeeper size={Math.min(170, sceneHeight * 0.62)} mood="happy" />
+          </View>
+        </CoveScene>
       </View>
 
       <View style={styles.actions}>
@@ -96,22 +100,22 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  top: { alignItems: 'center', gap: spacing.md, marginTop: spacing.xl },
+  top: { alignItems: 'center', gap: spacing.sm, marginTop: spacing.lg },
   wordmark: {
-    fontFamily: 'Outfit_500Medium',
-    fontSize: 58,
-    lineHeight: 60,
+    fontFamily: 'Fraunces_600SemiBold',
+    fontSize: 48,
+    lineHeight: 56,
     color: colors.primary,
-    letterSpacing: -1,
+    letterSpacing: -0.5,
   },
-  indent: { marginLeft: 36 },
   tagline: {
     textAlign: 'center',
     fontFamily: 'Outfit_400Regular',
     fontSize: 20,
     lineHeight: 28,
   },
-  mascot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  sceneWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  keeper: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
   actions: { alignItems: 'center', gap: spacing.sm, paddingBottom: spacing.md },
   primary: {
     flexDirection: 'row',
@@ -125,5 +129,5 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.xl,
   },
   center: { textAlign: 'center' },
-  error: { color: '#A63D28' }, // a darker coral, readable on cream
+  error: { color: '#B23A24' }, // a darker coral, readable on sand
 });

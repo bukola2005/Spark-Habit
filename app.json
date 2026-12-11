@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Spark Habit",
-    "slug": "spark-habit",
-    "scheme": "sparkhabit",
+    "name": "Little Cove",
+    "slug": "little-cove",
+    "scheme": "littlecove",
     "version": "0.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FDF6E4",
+        "backgroundColor": "#FFF9F0",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -21,10 +21,10 @@
     "web": {
       "output": "single",
       "favicon": "./assets/favicon.png",
-      "name": "Spark Habit",
-      "shortName": "Spark Habit",
-      "backgroundColor": "#FDF6E4",
-      "themeColor": "#FDF6E4"
+      "name": "Little Cove",
+      "shortName": "Little Cove",
+      "backgroundColor": "#FFF9F0",
+      "themeColor": "#FFF9F0"
     },
     "plugins": [
       "expo-router",

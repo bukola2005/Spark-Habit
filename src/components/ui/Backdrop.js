@@ -6,7 +6,7 @@ import { colors } from '@/theme/tokens';
 
 /**
  * The soft, glowing page background from the concept board:
- * bright cream in the upper middle, fading to warmer beige at the edges.
+ * bright white sand in the upper middle, fading to a warm beach at the edges.
  * Sits behind everything; touches pass straight through it.
  */
 export default function Backdrop() {
@@ -16,7 +16,7 @@ export default function Backdrop() {
       <Svg width="100%" height="100%" preserveAspectRatio="none">
         <Defs>
           <RadialGradient id={`${uid}backdrop`} cx="50%" cy="30%" r="85%">
-            <Stop offset="0" stopColor="#FFFDF6" />
+            <Stop offset="0" stopColor="#FFFCF6" />
             <Stop offset="0.6" stopColor={colors.background} />
             <Stop offset="1" stopColor={colors.backgroundDeep} />
           </RadialGradient>

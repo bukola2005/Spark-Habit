@@ -29,7 +29,7 @@ export default function SettingsScreen() {
       { text: 'Sign out', style: 'destructive', onPress: go },
     ]);
   }
-  const [showJar, setShowJar] = useState(true);
+  const [showPool, setShowPool] = useState(true);
   const [showGrids, setShowGrids] = useState(true);
   const [reminders, setReminders] = useState(true);
 
@@ -56,7 +56,7 @@ export default function SettingsScreen() {
       </View>
 
       <Section title="Home screen">
-        <ToggleRow icon="flask-outline" label="Progress jar" value={showJar} onChange={setShowJar} />
+        <ToggleRow icon="water-outline" label="Tide pool on Home" value={showPool} onChange={setShowPool} />
         <ToggleRow icon="grid-outline" label="History grids on habit cards" value={showGrids} onChange={setShowGrids} />
       </Section>
 
@@ -72,7 +72,7 @@ export default function SettingsScreen() {
 
       <Section title="About">
         <LinkRow icon="help-circle-outline" label="Help and feedback" />
-        <LinkRow icon="leaf-outline" label="About Spark Habit" detail="Small efforts. Meaningful progress." />
+        <LinkRow icon="water-outline" label="About Little Cove" detail="Small efforts. Meaningful progress." />
       </Section>
 
       {preview ? null : (
@@ -83,7 +83,7 @@ export default function SettingsScreen() {
         </Pressable>
       )}
       <AppText variant="caption" muted style={{ textAlign: 'center' }}>
-        Spark Habit 0.2{preview ? ' · Preview' : ''}
+        Little Cove 0.2{preview ? ' · Preview' : ''}
       </AppText>
     </Screen>
   );
@@ -108,7 +108,7 @@ function ToggleRow({ icon, label, value, onChange }) {
       <Switch
         value={value}
         onValueChange={onChange}
-        trackColor={{ false: '#D9D1B8', true: colors.primary }}
+        trackColor={{ false: '#C9D6DE', true: colors.primary }}
         thumbColor="#FFFFFF"
         activeThumbColor="#FFFFFF"
         accessibilityLabel={label}
