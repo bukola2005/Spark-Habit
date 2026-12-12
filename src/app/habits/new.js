@@ -17,7 +17,18 @@ import { colors, habitColors, radius, shadow, spacing } from '@/theme/tokens';
  * anything until Phase 3.
  */
 
-const ICONS = ['book-outline', 'barbell-outline', 'flower-outline', 'water-outline', 'create-outline', 'walk-outline', 'bed-outline', 'musical-notes-outline', 'leaf-outline', 'cafe-outline'];
+const ICONS = [
+  'book-outline',
+  'barbell-outline',
+  'flower-outline',
+  'water-outline',
+  'create-outline',
+  'walk-outline',
+  'bed-outline',
+  'musical-notes-outline',
+  'leaf-outline',
+  'cafe-outline',
+];
 const TYPES = [
   { id: 'app', label: 'App Link', icon: 'link-outline' },
   { id: 'physical', label: 'Physical', icon: 'barbell-outline' },
@@ -45,6 +56,10 @@ export default function NewHabitScreen() {
   const [days, setDays] = useState([true, true, true, true, true, true, true]);
   const [color, setColor] = useState('sage');
   const [reminder, setReminder] = useState(true);
+  const [focusOn, setFocusOn] = useState(false);
+  const [focusMinutes, setFocusMinutes] = useState(25);
+  const [breakMinutes, setBreakMinutes] = useState(5);
+  const [focusGoal, setFocusGoal] = useState(1);
 
   const everyDay = days.every(Boolean);
   const canSave = name.trim().length > 0 && days.some(Boolean);
@@ -165,7 +180,12 @@ export default function NewHabitScreen() {
         >
           <Ionicons name="calendar-outline" size={20} color={colors.text} style={styles.leadIcon} />
           <AppText style={styles.selectText}>{DURATIONS.find((d) => d.id === duration).label}</AppText>
-          <Ionicons name={showDurations ? 'chevron-up' : 'chevron-down'} size={20} color={colors.text} style={styles.trail} />
+          <Ionicons
+            name={showDurations ? 'chevron-up' : 'chevron-down'}
+            size={20}
+            color={colors.text}
+            style={styles.trail}
+          />
         </Pressable>
         {showDurations ? (
           <View style={styles.dropdown}>
@@ -266,6 +286,62 @@ export default function NewHabitScreen() {
         ) : null}
       </View>
 
+      {/* Focus timer (Pomodoro), optional */}
+      <View style={styles.reminderCard}>
+        <View style={styles.reminderRow}>
+          <Ionicons name="hourglass-outline" size={20} color={colors.text} />
+          <View style={styles.flex}>
+            <AppText>Use a focus timer</AppText>
+            <AppText variant="caption" muted>
+              Time your sessions, Pomodoro style
+            </AppText>
+          </View>
+          <Switch
+            value={focusOn}
+            onValueChange={setFocusOn}
+            trackColor={{ false: '#D9D1C1', true: colors.primary }}
+            thumbColor="#FFFFFF"
+            activeThumbColor="#FFFFFF"
+            accessibilityLabel="Use a focus timer"
+          />
+        </View>
+        {focusOn ? (
+          <>
+            <Stepper
+              label="Focus"
+              unit="min"
+              value={focusMinutes}
+              onChange={setFocusMinutes}
+              min={5}
+              max={90}
+              step={5}
+            />
+            <Stepper
+              label="Break"
+              unit="min"
+              value={breakMinutes}
+              onChange={setBreakMinutes}
+              min={1}
+              max={30}
+              step={1}
+            />
+            <Stepper
+              label="Daily goal"
+              unit={focusGoal === 1 ? 'session' : 'sessions'}
+              value={focusGoal}
+              onChange={setFocusGoal}
+              min={1}
+              max={8}
+              step={1}
+            />
+            <AppText variant="caption" muted>
+              {focusGoal * focusMinutes} minutes of focus a day. Reaching it ticks the habit for you. A longer break
+              comes after every 4 sessions.
+            </AppText>
+          </>
+        ) : null}
+      </View>
+
       {/* Habit limit, explained kindly */}
       <View style={styles.notice}>
         <Ionicons name="information-circle" size={22} color={colors.spark} />
@@ -289,6 +365,39 @@ export default function NewHabitScreen() {
         Preview: saving arrives in Phase 3.
       </AppText>
     </Screen>
+  );
+}
+
+/** A number with − and + buttons, e.g. "Focus  − 25 min +". */
+function Stepper({ label, unit, value, onChange, min, max, step }) {
+  const change = (by) => onChange(Math.min(max, Math.max(min, value + by)));
+  return (
+    <View style={styles.reminderRow}>
+      <AppText muted style={styles.flex}>
+        {label}
+      </AppText>
+      <Pressable
+        onPress={() => change(-step)}
+        disabled={value <= min}
+        accessibilityRole="button"
+        accessibilityLabel={`Less ${label.toLowerCase()}`}
+        style={[styles.stepButton, value <= min && { opacity: 0.4 }]}
+      >
+        <Ionicons name="remove" size={18} color={colors.text} />
+      </Pressable>
+      <AppText variant="bodyStrong" style={styles.stepValue} accessibilityLiveRegion="polite">
+        {value} {unit}
+      </AppText>
+      <Pressable
+        onPress={() => change(step)}
+        disabled={value >= max}
+        accessibilityRole="button"
+        accessibilityLabel={`More ${label.toLowerCase()}`}
+        style={[styles.stepButton, value >= max && { opacity: 0.4 }]}
+      >
+        <Ionicons name="add" size={18} color={colors.text} />
+      </Pressable>
+    </View>
   );
 }
 
@@ -406,9 +515,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   colorDot: { width: 30, height: 30, borderRadius: radius.pill },
-  reminderCard: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, gap: spacing.md, ...shadow },
+  reminderCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    gap: spacing.md,
+    ...shadow,
+  },
   reminderRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4 },
-  timePill: { backgroundColor: colors.background, paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: radius.pill },
+  stepButton: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepValue: { minWidth: 96, textAlign: 'center' },
+  timePill: {
+    backgroundColor: colors.background,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
+  },
   flex: { flex: 1 },
   notice: {
     flexDirection: 'row',

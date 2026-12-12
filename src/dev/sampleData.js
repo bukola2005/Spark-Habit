@@ -24,11 +24,53 @@ function makeHistory(seed, rate, days = 160) {
 }
 
 export const sampleHabits = [
-  { id: 'read', name: 'Read a Book', description: 'At least 10 pages', icon: 'book-outline', color: 'sage', doneToday: true, history: makeHistory(1, 0.7) },
-  { id: 'exercise', name: 'Exercise', description: 'Gym or a 20-minute walk', icon: 'barbell-outline', color: 'terracotta', doneToday: false, history: makeHistory(2, 0.5) },
-  { id: 'meditate', name: 'Meditate', description: 'Ten quiet minutes', icon: 'flower-outline', color: 'lavender', doneToday: true, history: makeHistory(3, 0.62) },
-  { id: 'water', name: 'Drink Water', description: 'Eight glasses', icon: 'water-outline', color: 'sky', doneToday: false, history: makeHistory(4, 0.78) },
-  { id: 'journal', name: 'Journal', description: 'A few lines before bed', icon: 'create-outline', color: 'honey', doneToday: false, history: makeHistory(5, 0.45) },
+  {
+    id: 'read',
+    name: 'Read a Book',
+    description: 'At least 10 pages',
+    icon: 'book-outline',
+    color: 'sage',
+    doneToday: false,
+    history: makeHistory(1, 0.7),
+    focus: { minutes: 25, breakMinutes: 5, longBreakMinutes: 15, goal: 2 },
+  },
+  {
+    id: 'exercise',
+    name: 'Exercise',
+    description: 'Gym or a 20-minute walk',
+    icon: 'barbell-outline',
+    color: 'terracotta',
+    doneToday: false,
+    history: makeHistory(2, 0.5),
+  },
+  {
+    id: 'meditate',
+    name: 'Meditate',
+    description: 'Ten quiet minutes',
+    icon: 'flower-outline',
+    color: 'lavender',
+    doneToday: true,
+    history: makeHistory(3, 0.62),
+    focus: { minutes: 10, breakMinutes: 2, longBreakMinutes: 10, goal: 1 },
+  },
+  {
+    id: 'water',
+    name: 'Drink Water',
+    description: 'Eight glasses',
+    icon: 'water-outline',
+    color: 'sky',
+    doneToday: false,
+    history: makeHistory(4, 0.78),
+  },
+  {
+    id: 'journal',
+    name: 'Journal',
+    description: 'A few lines before bed',
+    icon: 'create-outline',
+    color: 'honey',
+    doneToday: false,
+    history: makeHistory(5, 0.45),
+  },
 ];
 
 /** First day of the season (calendar quarter) that `date` falls in. */
@@ -124,3 +166,33 @@ export const sampleCycles = {
   water: { day: 40, length: 92, label: '3 months' },
   journal: { day: 3, length: 7, label: '7 days' },
 };
+
+/**
+ * Sample focus-timer sessions for the habits that use the timer. Every
+ * done day has the goal's worth of full sessions; today Read a Book has
+ * one of its two, so the "1 of 2" state can be seen.
+ */
+function makeFocusSessions() {
+  const out = [];
+  const today = new Date();
+  for (const h of sampleHabits) {
+    if (!h.focus) continue;
+    for (let i = 0; i < 60; i++) {
+      const day = new Date(today);
+      day.setDate(today.getDate() - i);
+      const key = dayKey(day);
+      const count = i === 0 ? (h.doneToday ? h.focus.goal : 1) : h.history.has(key) ? h.focus.goal : 0;
+      for (let n = 0; n < count; n++) {
+        out.push({
+          id: `${h.id}-${key}-${n}`,
+          habitId: h.id,
+          logDate: key,
+          focusedSeconds: h.focus.minutes * 60,
+          completed: true,
+        });
+      }
+    }
+  }
+  return out;
+}
+export const sampleFocusSessions = makeFocusSessions();

@@ -12,7 +12,7 @@ import { colors, habitColors, radius, shadow, spacing } from '@/theme/tokens';
  * name and tick button on top, history grid in the middle, streak and
  * "this week" underneath. The tick button is the one main action.
  */
-export default function HabitCard({ habit, doneKeys, done, onToggle }) {
+export default function HabitCard({ habit, doneKeys, done, onToggle, focusToday }) {
   const color = habitColors[habit.color];
   const streak = currentStreak(doneKeys);
   const week = doneThisWeek(doneKeys);
@@ -60,6 +60,20 @@ export default function HabitCard({ habit, doneKeys, done, onToggle }) {
         <View style={styles.chip}>
           <AppText variant="caption">{week} of 7 this week</AppText>
         </View>
+        {habit.focus ? (
+          <Link href={`/habits/${habit.id}/focus`} asChild>
+            <Pressable
+              style={StyleSheet.flatten([styles.chip, styles.focusChip, { borderColor: color }])}
+              accessibilityRole="button"
+              accessibilityLabel={`Start a focus session for ${habit.name}, ${focusToday ?? 0} of ${habit.focus.goal} done today`}
+            >
+              <Ionicons name="play" size={11} color={color} />
+              <AppText variant="caption" style={{ color }}>
+                Focus {Math.min(focusToday ?? 0, habit.focus.goal)}/{habit.focus.goal}
+              </AppText>
+            </Pressable>
+          </Link>
+        ) : null}
       </View>
     </View>
   );
@@ -98,6 +112,7 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.8 },
   footer: { flexDirection: 'row', gap: spacing.sm },
+  focusChip: { marginLeft: 'auto', borderWidth: 1, backgroundColor: colors.surface },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -5,11 +5,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import AppText from '@/components/ui/AppText';
 import Screen from '@/components/ui/Screen';
-import { sampleHabits, sampleSeasonMarbles } from '@/dev/sampleData';
+import { sampleFocusSessions, sampleHabits, sampleSeasonMarbles } from '@/dev/sampleData';
 import HabitCard from '@/features/habits/HabitCard';
 import SparkMascot from '@/features/mascot/SparkMascot';
 import JarIllustration from '@/features/progress/JarIllustration';
 import { dayKey } from '@/lib/dates';
+import { sessionsToday } from '@/lib/focus';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 /**
@@ -130,6 +131,7 @@ export default function HomeScreen() {
             doneKeys={historyFor(h)}
             done={doneToday[h.id]}
             onToggle={() => toggle(h.id)}
+            focusToday={sessionsToday(sampleFocusSessions, h.id)}
           />
         ))}
       </View>

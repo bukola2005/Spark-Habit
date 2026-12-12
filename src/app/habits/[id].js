@@ -6,11 +6,12 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import AppText from '@/components/ui/AppText';
 import Card from '@/components/ui/Card';
 import Screen from '@/components/ui/Screen';
-import { sampleCycles, sampleHabit, sampleMemories } from '@/dev/sampleData';
+import { sampleCycles, sampleFocusSessions, sampleHabit, sampleMemories } from '@/dev/sampleData';
 import PhotoTile from '@/features/memories/PhotoTile';
 import MonthCalendar from '@/features/progress/MonthCalendar';
 import StreakRing from '@/features/progress/StreakRing';
 import { dayKey } from '@/lib/dates';
+import { formatDuration, secondsThisWeek, sessionsToday, totalSeconds } from '@/lib/focus';
 import { currentStreak, doneThisWeek, longestStreak } from '@/lib/habitStats';
 import { colors, habitColors, radius, spacing } from '@/theme/tokens';
 
@@ -94,6 +95,8 @@ export default function HabitDetailScreen() {
         <Ionicons name="heart" size={16} color={colors.primary} />
       </View>
 
+      {habit.focus ? <FocusCard habit={habit} color={color} /> : null}
+
       <Card style={styles.stats}>
         <Stat value={doneThisWeek(doneKeys)} suffix="/7" label="This week" />
         <View style={styles.divider} />
@@ -160,7 +163,65 @@ function Stat({ value, suffix = '', label }) {
   );
 }
 
+/** Focus timer summary: today's sessions against the goal, time this week, and the start button. */
+function FocusCard({ habit, color }) {
+  const { focus } = habit;
+  const today = sessionsToday(sampleFocusSessions, habit.id);
+  return (
+    <Card style={styles.focusCard}>
+      <View style={styles.focusTop}>
+        <View style={[styles.focusIcon, { backgroundColor: `${color}26` }]}>
+          <Ionicons name="hourglass-outline" size={20} color={color} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <AppText variant="bodyStrong">Focus timer</AppText>
+          <AppText variant="caption" muted>
+            {focus.goal} × {focus.minutes} min a day ·{' '}
+            {today >= focus.goal ? 'goal reached today' : `${today} of ${focus.goal} done today`}
+          </AppText>
+        </View>
+      </View>
+      <View style={styles.focusStats}>
+        <View style={styles.focusStat}>
+          <AppText variant="bodyStrong">{formatDuration(secondsThisWeek(sampleFocusSessions, habit.id))}</AppText>
+          <AppText variant="caption" muted>
+            this week
+          </AppText>
+        </View>
+        <View style={styles.focusStat}>
+          <AppText variant="bodyStrong">{formatDuration(totalSeconds(sampleFocusSessions, habit.id))}</AppText>
+          <AppText variant="caption" muted>
+            in total
+          </AppText>
+        </View>
+        <Link href={`/habits/${habit.id}/focus`} asChild>
+          <Pressable style={StyleSheet.flatten([styles.focusButton, { backgroundColor: color }])} accessibilityRole="button">
+            <Ionicons name="play" size={18} color={colors.onPrimary} />
+            <AppText variant="bodyStrong" style={{ color: colors.onPrimary }}>
+              Start focus
+            </AppText>
+          </Pressable>
+        </Link>
+      </View>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
+  focusCard: { gap: spacing.md },
+  focusTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4 },
+  focusIcon: { width: 40, height: 40, borderRadius: radius.sm + 2, alignItems: 'center', justifyContent: 'center' },
+  focusStats: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  focusStat: { gap: 0 },
+  focusButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    minHeight: 48,
+    borderRadius: radius.pill,
+  },
   topBar: { flexDirection: 'row', justifyContent: 'space-between' },
   roundButton: {
     width: 44,

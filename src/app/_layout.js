@@ -58,6 +58,7 @@ function RootStack() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="habits/new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="habits/[id]" />
+        <Stack.Screen name="habits/[id]/focus" options={{ presentation: 'fullScreenModal' }} />
         <Stack.Screen name="memories/[habitId]" />
         <Stack.Screen name="wrap" />
         <Stack.Screen name="jar" />

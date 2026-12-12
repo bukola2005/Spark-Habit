@@ -130,6 +130,40 @@ end $$;
 select pg_temp.as_user('22222222-2222-2222-2222-222222222222');
 select case when count(*) = 0 then 'PASS Bo can''t see Ada''s photos' else 'FAIL' end from storage.objects;
 
+-- Focus timer: Ada turns it on and saves a session; Bo sees and adds nothing.
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+update habits set focus_enabled = true, focus_goal = 2 where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+insert into focus_sessions (habit_id, log_date, started_at, ended_at, planned_minutes, focused_seconds, completed)
+  values ('aaaaaaaa-0000-0000-0000-000000000001', current_date, now() - interval '25 minutes', now(), 25, 1500, true);
+select case when count(*) = 1 then 'PASS Ada saves a focus session' else 'FAIL' end from focus_sessions;
+do $$ begin
+  insert into focus_sessions (habit_id, log_date, started_at, ended_at, planned_minutes, focused_seconds)
+    values ('aaaaaaaa-0000-0000-0000-000000000001', current_date - 10, now(), now(), 25, 60);
+  raise exception 'FAIL focus session saved 10 days back';
+exception when raise_exception then
+  raise notice 'PASS can''t save a focus session 10 days back';
+end $$;
+do $$ begin
+  insert into focus_sessions (habit_id, log_date, started_at, ended_at, planned_minutes, focused_seconds)
+    values ('aaaaaaaa-0000-0000-0000-000000000001', current_date, now(), now(), 25, 99999);
+  raise exception 'FAIL impossible focus time saved';
+exception when check_violation then
+  raise notice 'PASS impossible focus times refused';
+end $$;
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222');
+select case when count(*) = 0 then 'PASS Bo can''t see Ada''s focus sessions' else 'FAIL' end from focus_sessions;
+do $$ begin
+  insert into focus_sessions (habit_id, log_date, started_at, ended_at, planned_minutes, focused_seconds)
+    values ('aaaaaaaa-0000-0000-0000-000000000001', current_date, now(), now(), 25, 60);
+  raise exception 'FAIL Bo added focus time to Ada''s habit';
+exception when foreign_key_violation then
+  raise notice 'PASS Bo can''t add focus time to Ada''s habit';
+end $$;
+delete from focus_sessions;
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+select case when count(*) = 1 then 'PASS Ada''s focus session still there' else 'FAIL' end from focus_sessions;
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222');
+
 -- Signed-out visitors see nothing.
 reset role;
 set role anon;
@@ -138,6 +172,12 @@ do $$ begin
   raise exception 'FAIL anon read habits';
 exception when insufficient_privilege then
   raise notice 'PASS signed-out visitors can''t read anything';
+end $$;
+do $$ begin
+  perform * from public.focus_sessions;
+  raise exception 'FAIL anon read focus sessions';
+exception when insufficient_privilege then
+  raise notice 'PASS signed-out visitors can''t read focus sessions';
 end $$;
 reset role;
 select 'ALL CHECKS PASSED';
