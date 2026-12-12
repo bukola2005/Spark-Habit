@@ -40,6 +40,10 @@ Screens still show sample habits in this phase. Phase 3 switches them to your re
    - Name: `spark-habit`
    - Database password: click **Generate**, then save it in a password manager. You won't need it day to day.
    - Region: the one closest to you.
+   - Security options:
+     - ✅ **Enable Data API**: on. The app talks to the database through it.
+     - ⬜ **Grant API access to new tables automatically**: off. Our SQL grants access to its own tables, so any table added later stays private until it's granted on purpose.
+     - ✅ **Enable RLS on new tables automatically**: on. It's a safety net; our SQL turns RLS on anyway.
 3. Wait about 2 minutes while it starts.
 4. Open **Project Settings → API Keys**. Note:
    - the **Project URL** (`https://xxxx.supabase.co`). The `xxxx` part is your **project ref**.

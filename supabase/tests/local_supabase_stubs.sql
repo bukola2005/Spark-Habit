@@ -20,4 +20,5 @@ $$;
 grant usage on schema storage to anon, authenticated;
 grant all on storage.objects to authenticated;
 grant usage on schema public to anon, authenticated;
-alter default privileges in schema public grant all on tables to anon, authenticated;
+-- No automatic table grants: like a project with "Grant API access to new
+-- tables automatically" switched off, so the migration's own grants are tested.

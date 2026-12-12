@@ -286,6 +286,15 @@ alter table public.reminders      enable row level security;
 revoke all on public.profiles, public.habits, public.habit_cycles,
   public.habit_logs, public.habit_memories, public.reminders from anon;
 
+-- Signed-in people may use these tables, but only through the policies
+-- below. Granted here on purpose, so the project can keep Supabase's
+-- "Grant API access to new tables automatically" switched OFF: a table
+-- someone adds later stays hidden until it is granted deliberately.
+grant usage on schema public to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.habits, public.habit_cycles,
+  public.habit_logs, public.habit_memories, public.reminders to authenticated;
+
 -- Profiles: read and edit your own. Created by the sign-up trigger and
 -- removed when the account is deleted, so no insert/delete policy.
 create policy "Read own profile" on public.profiles
