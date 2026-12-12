@@ -6,13 +6,9 @@
  * CSS-style `fontWeight` does not pick between them, so we name the family
  * explicitly through the `fonts` map below.
  *
- * Fonts:
- *  - Fraunces, a soft, rounded serif, for titles and the wordmark: calm and
- *    personal, like a journal.
- *  - Outfit (clean, not chunky) for everything you read and tap.
+ * Font: Outfit, chosen to match the AI concept board (clean, not chunky).
  * Swapping fonts = changing the imports and the `fonts` map in this file.
  */
-import { Fraunces_500Medium, Fraunces_600SemiBold } from '@expo-google-fonts/fraunces';
 import {
   Outfit_400Regular,
   Outfit_500Medium,
@@ -22,8 +18,6 @@ import {
 
 /** Passed to `useFonts()` in the root layout. */
 export const fontFiles = {
-  Fraunces_500Medium,
-  Fraunces_600SemiBold,
   Outfit_400Regular,
   Outfit_500Medium,
   Outfit_600SemiBold,
@@ -35,14 +29,12 @@ export const fonts = {
   medium: 'Outfit_500Medium',
   semibold: 'Outfit_600SemiBold',
   bold: 'Outfit_700Bold',
-  serif: 'Fraunces_500Medium',
-  serifStrong: 'Fraunces_600SemiBold',
 };
 
 /** Text styles by role. Components use these names, not raw sizes. */
 export const textVariants = {
-  display: { fontFamily: fonts.serifStrong, fontSize: 32, lineHeight: 40 },
-  title: { fontFamily: fonts.serifStrong, fontSize: 26, lineHeight: 34 },
+  display: { fontFamily: fonts.semibold, fontSize: 32, lineHeight: 40 },
+  title: { fontFamily: fonts.semibold, fontSize: 24, lineHeight: 32 },
   heading: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 26 },
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24 },
   bodyStrong: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 24 },

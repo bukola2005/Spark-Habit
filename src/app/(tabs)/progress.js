@@ -5,9 +5,9 @@ import { ScrollView, StyleSheet, View, Pressable } from 'react-native';
 import AppText from '@/components/ui/AppText';
 import Card from '@/components/ui/Card';
 import Screen from '@/components/ui/Screen';
-import { sampleHabits, sampleSeasonPearls, sampleSeasonShells, sampleShelf } from '@/dev/sampleData';
-import CoveKeeper from '@/features/mascot/CoveKeeper';
-import TidePool from '@/features/pool/TidePool';
+import { sampleHabits, sampleSeasonMarbles, sampleShelf } from '@/dev/sampleData';
+import SparkMascot from '@/features/mascot/SparkMascot';
+import JarIllustration from '@/features/progress/JarIllustration';
 import MonthCalendar from '@/features/progress/MonthCalendar';
 import WeeklyBars from '@/features/progress/WeeklyBars';
 import { dayKey, daysBefore, mondayIndex } from '@/lib/dates';
@@ -16,14 +16,14 @@ import { colors, radius, spacing } from '@/theme/tokens';
 /**
  * Progress: how your effort is building up across ALL habits.
  * Layout follows the concept board's "Your Progress" screen, plus the
- * season shelf (decision D11) and a Year in the Cove teaser.
+ * season shelf (decision D11) and a Spark Wrap teaser.
  *
  * PREVIEW: sample data.
  */
 
 // Day colour by how many habits were done that day: one hue, light → dark
-// (a "sequential" scale), from pale water to deep sea.
-const RAMP = ['#EAF3F8', '#C7E2F3', '#8EC6EA', '#4DA3DB', '#1474BC', '#00467F'];
+// (a "sequential" scale), from pale beige to Deep Olive.
+const RAMP = ['#F1EAD2', '#DCE0B8', '#BFC58A', '#9DA360', '#6F7A3A', '#3C441B'];
 
 function doneOn(key) {
   return sampleHabits.filter((h) => h.history.has(key) || (h.doneToday && key === dayKey(new Date()))).length;
@@ -46,12 +46,17 @@ function weeklyTotals(count = 12) {
   return weeks;
 }
 
+/** Spread a marble count across habit colours, for the shelf previews. */
+function marblesFor(count) {
+  return Array.from({ length: count }, (_, i) => sampleHabits[(i * 2 + Math.floor(i / 3)) % sampleHabits.length].color);
+}
+
 export default function ProgressScreen() {
   const today = new Date();
   const todayKey = dayKey(today);
-  const seasonShells = [...sampleSeasonShells, ...sampleHabits.filter((h) => h.doneToday).map((h) => h.color)];
-  // Every shell ever collected: this season's pool plus past seasons'.
-  const total = seasonShells.length + sampleShelf.reduce((sum, s) => sum + s.shells, 0);
+  const seasonMarbles = [...sampleSeasonMarbles, ...sampleHabits.filter((h) => h.doneToday).map((h) => h.color)];
+  // Every marble ever earned: this season's jar plus the jars on the shelf.
+  const total = seasonMarbles.length + sampleShelf.reduce((sum, s) => sum + s.marbles, 0);
   let activeDays = 0;
   for (let d = 1; d <= today.getDate(); d++) {
     if (doneOn(dayKey(new Date(today.getFullYear(), today.getMonth(), d))) > 0) activeDays += 1;
@@ -76,7 +81,7 @@ export default function ProgressScreen() {
         <MonthCalendar
           size={40}
           dayStyle={(key, date) => {
-            if (date > today && key !== todayKey) return { background: 'transparent', text: '#A7B4BD' };
+            if (date > today && key !== todayKey) return { background: 'transparent', text: '#B9B39C' };
             const n = doneOn(key);
             return {
               background: RAMP[n],
@@ -99,9 +104,9 @@ export default function ProgressScreen() {
       </Card>
 
       <Card style={styles.stats}>
-        <Stat icon="star" iconColor={colors.spark} value={total} label="Total shells" />
+        <Stat icon="star" iconColor={colors.spark} value={total} label="Total Marbles" />
         <View style={styles.divider} />
-        <Stat icon="flame" iconColor={colors.heart} value={activeDays} label="Active Days" />
+        <Stat icon="flame" iconColor="#D06A3A" value={activeDays} label="Active Days" />
         <View style={styles.divider} />
         <Stat icon="trophy" iconColor={colors.spark} value="Growing" label="Milestone" small />
       </Card>
@@ -113,43 +118,31 @@ export default function ProgressScreen() {
 
       <Card style={styles.section}>
         <View>
-          <AppText variant="heading">Your seasons</AppText>
+          <AppText variant="heading">Your shelf</AppText>
           <AppText variant="caption" muted>
-            One tide pool per season. Past pools stay here; nothing is ever lost.
+            One jar per season. Full jars rest here, nothing is ever lost.
           </AppText>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelf}>
-          <SeasonPool
-            shells={seasonShells}
-            pearls={sampleSeasonPearls}
-            label="Oct – Dec"
-            note={`${seasonShells.length} so far`}
-          />
+          <ShelfJar marbles={seasonMarbles} label="Oct – Dec" note={`${seasonMarbles.length} so far`} />
           {sampleShelf.map((s) => (
-            <SeasonPool
-              key={s.id}
-              shells={s.colors}
-              pearls={s.pearls}
-              label={s.label}
-              note={`${s.shells} shells\n${s.pearls} pearls`}
-            />
+            <ShelfJar key={s.id} marbles={s.colors ?? marblesFor(s.marbles)} label={s.label} note={`${s.marbles} marbles`} />
           ))}
         </ScrollView>
       </Card>
 
       <View style={styles.tip}>
         <AppText style={styles.tipText}>
-          Consistency is a superpower.{'\n'}You're doing amazing!{' '}
-          <Ionicons name="heart" size={14} color={colors.primary} />
+          Consistency is a superpower.{'\n'}You're doing amazing! <Ionicons name="heart" size={14} color={colors.primary} />
         </AppText>
-        <CoveKeeper size={78} variant="face" />
+        <SparkMascot size={78} />
       </View>
 
       <Link href="/wrap" asChild>
         <Pressable style={styles.wrapCard} accessibilityRole="link">
           <Ionicons name="sparkles" size={22} color={colors.spark} />
           <View style={{ flex: 1 }}>
-            <AppText variant="bodyStrong">Your year in the cove</AppText>
+            <AppText variant="bodyStrong">Your Spark Wrap</AppText>
             <AppText variant="caption" muted>
               A look back at your year, ready at the end of December.
             </AppText>
@@ -177,14 +170,14 @@ function Stat({ icon, iconColor, value, label, small }) {
   );
 }
 
-function SeasonPool({ shells, pearls, label, note }) {
+function ShelfJar({ marbles, label, note }) {
   return (
     <View style={styles.shelfItem}>
-      <TidePool shells={shells} pearls={pearls} size={136} />
+      <JarIllustration marbles={marbles} size={72} />
       <AppText variant="caption" style={{ fontFamily: 'Outfit_500Medium' }}>
         {label}
       </AppText>
-      <AppText variant="caption" muted style={{ textAlign: 'center' }}>
+      <AppText variant="caption" muted>
         {note}
       </AppText>
     </View>
@@ -210,10 +203,10 @@ const styles = StyleSheet.create({
   legendDot: { width: 14, height: 14, borderRadius: 7 },
   stats: { flexDirection: 'row', paddingVertical: spacing.md, paddingHorizontal: spacing.sm },
   stat: { flex: 1, alignItems: 'center', gap: 2 },
-  statValue: { fontSize: 26, lineHeight: 32, fontFamily: 'Fraunces_600SemiBold' },
+  statValue: { fontSize: 26, lineHeight: 32, fontFamily: 'Outfit_500Medium' },
   divider: { width: 1, backgroundColor: colors.border },
-  shelf: { gap: spacing.md, paddingRight: spacing.lg },
-  shelfItem: { alignItems: 'center', width: 136 },
+  shelf: { gap: spacing.lg, paddingHorizontal: spacing.xs },
+  shelfItem: { alignItems: 'center' },
   tip: {
     flexDirection: 'row',
     alignItems: 'center',

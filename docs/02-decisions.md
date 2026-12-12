@@ -165,25 +165,9 @@ Welcome · Home (plus a first-day empty state) · New habit · Habit detail (str
 
 ## ✅ D20. Phase 2: sign-in and database
 - **One button, "Continue with Google"**, replaces "Get Started" and "Sign In". With Google-only sign-in both did the same thing, and one clear action is kinder. It creates the account the first time.
-- **Sign-in flow:** Supabase OAuth with **PKCE**, opened in a secure in-app browser, returning to `littlecove://auth/callback`. It works in Expo Go and needs no extra native module. (Native Google sign-in can replace it later if we want the Android account picker sheet.)
+- **Sign-in flow:** Supabase OAuth with **PKCE**, opened in a secure in-app browser, returning to `sparkhabit://auth/callback`. It works in Expo Go and needs no extra native module. (Native Google sign-in can replace it later if we want the Android account picker sheet.)
 - **The database enforces the product rules**, not just the app: max 5 active habits, one log per habit per day, up to 7 days back, cycles of at most 3 months, newest change wins. RLS on every table, and photos in a private bucket, one folder per person.
 - **Privacy detail:** the one-log-per-day rule is unique per (person, habit, day), so probing someone else's habit reveals nothing.
 - **Preview mode:** with no Supabase settings, the app opens with sample data, so the design can still be shown.
 - Sign-in is kept on the phone in the app's private storage. The Supabase **secret key** and the **Google client secret** never go in the app or in GitHub.
-- 🟡 **Android package name** (e.g. `com.littlecove.app`): needed before the first real install build, and it can't be changed after publishing. Your choice.
-
-## ✅ D21. Rebrand: Little Cove
-Chosen by you from the Cove references: name **Little Cove**, an **original cove keeper** mascot, **shells and pearls** instead of marbles, and every screen restyled at once.
-- **Why not "Cove" or "Cove Habit":** "Cove" is already a published app (Cove – Document Your Life), so a near-identical name and look could cause trademark and store-review trouble. We borrow its *ideas* (a Today week strip, a photo month calendar, clean cards, private by default) with our own visual identity.
-- **Palette** from your image: deep sea `#006BBB` (buttons, today, links), sky `#30A0E0`, sun `#FFC872`, sand `#FFE3B3`, plus lagoon `#3FC9B8` for water. White text on the deep sea passes contrast (5.5 : 1).
-- **Habit colours** renamed to cove names: seaglass, ocean, coral, lilac, sun, shell. They were checked for colour-blind separation; the "sun" colour always has a text label beside it.
-- **Fonts:** Fraunces (a soft serif) for titles and big numbers, Outfit for everything else.
-- **Kai, the cove keeper:** an original character with teal wavy hair, a blue shirt and a coral journal. We don't use the anime artist's drawing (that's someone else's art). Kai is happy on Welcome, Home's first day and Wrap, and shows just a face on the Progress tip.
-- **Welcome:** a view out of a sandstone sea cave onto a turquoise bay, with gentle light rays and drifting glints (still when "Reduce motion" is on). Drawn in code, no photos.
-- **The tide pool** replaces the jar: a rock pool where each completed habit-day leaves **a shell in that habit's colour**. A new shell sinks in with a ripple. Tap the pool to look inside, tap a shell to see its habit and day. Past seasons stay under "Your seasons" on Progress.
-- 🟡 **Pearls:** one pearl for each day you did **every habit scheduled that day**. Pearls are a bonus and are never taken away. Is that the rule you want?
-- **Today** (Home): a big "Today" title, a Mon–Sun strip where each day's little pool fills with water by how many habits were done, then the tide pool and your habits.
-- **Memories:** a **Calendar | Habits** switch. Calendar is a photo diary: each day with a moment shows its photo.
-- **Spark Wrap → "Your year in the cove".**
-- **App link scheme** is now `littlecove`, so the Supabase Redirect URL is `littlecove://auth/callback` (see docs/04).
-- 🟡 Mascot name **Kai**: keep it or pick another?
+- 🟡 **Android package name** (e.g. `com.sparkhabit.app`): needed before the first real install build, and it can't be changed after publishing. Your choice.

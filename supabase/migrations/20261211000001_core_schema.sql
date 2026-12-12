@@ -76,8 +76,8 @@ create table public.habits (
   name              text not null check (char_length(btrim(name)) between 1 and 60),
   description       text check (char_length(description) <= 200),
   icon              text not null default 'leaf-outline' check (char_length(icon) <= 60),
-  color             text not null default 'seaglass'
-                    check (color in ('seaglass', 'ocean', 'coral', 'lilac', 'sun', 'shell')),
+  color             text not null default 'sage'
+                    check (color in ('sage', 'sky', 'terracotta', 'lavender', 'honey', 'rose')),
   habit_type        text check (habit_type in ('app_link', 'physical', 'both')),
   app_link          text check (char_length(app_link) <= 200),       -- Android package name (D8)
   scheduled_days    smallint[] not null default '{0,1,2,3,4,5,6}'     -- 0 = Sunday … 6 = Saturday

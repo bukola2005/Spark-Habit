@@ -24,51 +24,11 @@ function makeHistory(seed, rate, days = 160) {
 }
 
 export const sampleHabits = [
-  {
-    id: 'read',
-    name: 'Read a Book',
-    description: 'At least 10 pages',
-    icon: 'book-outline',
-    color: 'seaglass',
-    doneToday: true,
-    history: makeHistory(1, 0.7),
-  },
-  {
-    id: 'exercise',
-    name: 'Exercise',
-    description: 'Gym or a 20-minute walk',
-    icon: 'barbell-outline',
-    color: 'coral',
-    doneToday: false,
-    history: makeHistory(2, 0.5),
-  },
-  {
-    id: 'meditate',
-    name: 'Meditate',
-    description: 'Ten quiet minutes',
-    icon: 'flower-outline',
-    color: 'lilac',
-    doneToday: true,
-    history: makeHistory(3, 0.62),
-  },
-  {
-    id: 'water',
-    name: 'Drink Water',
-    description: 'Eight glasses',
-    icon: 'water-outline',
-    color: 'ocean',
-    doneToday: false,
-    history: makeHistory(4, 0.78),
-  },
-  {
-    id: 'journal',
-    name: 'Journal',
-    description: 'A few lines before bed',
-    icon: 'create-outline',
-    color: 'sun',
-    doneToday: false,
-    history: makeHistory(5, 0.45),
-  },
+  { id: 'read', name: 'Read a Book', description: 'At least 10 pages', icon: 'book-outline', color: 'sage', doneToday: true, history: makeHistory(1, 0.7) },
+  { id: 'exercise', name: 'Exercise', description: 'Gym or a 20-minute walk', icon: 'barbell-outline', color: 'terracotta', doneToday: false, history: makeHistory(2, 0.5) },
+  { id: 'meditate', name: 'Meditate', description: 'Ten quiet minutes', icon: 'flower-outline', color: 'lavender', doneToday: true, history: makeHistory(3, 0.62) },
+  { id: 'water', name: 'Drink Water', description: 'Eight glasses', icon: 'water-outline', color: 'sky', doneToday: false, history: makeHistory(4, 0.78) },
+  { id: 'journal', name: 'Journal', description: 'A few lines before bed', icon: 'create-outline', color: 'honey', doneToday: false, history: makeHistory(5, 0.45) },
 ];
 
 /** First day of the season (calendar quarter) that `date` falls in. */
@@ -78,9 +38,9 @@ export function seasonStart(date = new Date()) {
 
 /**
  * Every completed habit-day between two dates, oldest first. Each entry is
- * one shell: which habit it came from and the day it was earned.
+ * one marble: which habit it came from and the day it was earned.
  */
-export function shellLogBetween(from, to) {
+export function marbleLogBetween(from, to) {
   const out = [];
   for (let d = new Date(from); d < to; d.setDate(d.getDate() + 1)) {
     const key = dayKey(d);
@@ -91,34 +51,19 @@ export function shellLogBetween(from, to) {
   return out;
 }
 
-/** The same, as shell colours only (what the tide pool drawing needs). */
-export function shellsBetween(from, to) {
-  return shellLogBetween(from, to).map((m) => m.color);
+/** The same, as marble colours only (what the jar drawing needs). */
+export function marblesBetween(from, to) {
+  return marbleLogBetween(from, to).map((m) => m.color);
 }
 
 /**
- * Pearls: days between two dates when every habit was done.
- * (All sample habits are daily. Real data will count only the habits
- * scheduled that day.)
- */
-export function pearlsBetween(from, to) {
-  let count = 0;
-  for (let d = new Date(from); d < to; d.setDate(d.getDate() + 1)) {
-    const key = dayKey(d);
-    if (sampleHabits.every((h) => h.history.has(key))) count++;
-  }
-  return count;
-}
-
-/**
- * Shells already in this season's tide pool (before today). Calculated from the
+ * Marbles already in this season's jar (before today). Calculated from the
  * same history the cards and Progress use, so every screen agrees.
  */
 const today0 = new Date();
 today0.setHours(0, 0, 0, 0);
-export const sampleSeasonLog = shellLogBetween(seasonStart(today0), today0);
-export const sampleSeasonShells = sampleSeasonLog.map((m) => m.color);
-export const sampleSeasonPearls = pearlsBetween(seasonStart(today0), today0);
+export const sampleSeasonLog = marbleLogBetween(seasonStart(today0), today0);
+export const sampleSeasonMarbles = sampleSeasonLog.map((m) => m.color);
 
 /** Find a sample habit by id. */
 export function sampleHabit(id) {
@@ -156,19 +101,18 @@ export const sampleMemories = {
   journal: [],
 };
 
-/** Past seasons' tide pools (newest first). */
+/** Past season jars for the shelf (newest first). */
 const lastSeason = new Date(seasonStart(today0));
 lastSeason.setMonth(lastSeason.getMonth() - 3);
-const lastSeasonColors = shellsBetween(lastSeason, seasonStart(today0));
+const lastSeasonColors = marblesBetween(lastSeason, seasonStart(today0));
 const monthName = (d) => d.toLocaleDateString('en-GB', { month: 'short' });
 const lastSeasonEnd = new Date(lastSeason.getFullYear(), lastSeason.getMonth() + 2, 1);
 export const sampleShelf = [
   {
     id: 'last',
     label: `${monthName(lastSeason)} – ${monthName(lastSeasonEnd)}`,
-    shells: lastSeasonColors.length,
+    marbles: lastSeasonColors.length,
     colors: lastSeasonColors,
-    pearls: pearlsBetween(lastSeason, seasonStart(today0)),
   },
 ];
 

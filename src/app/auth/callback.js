@@ -11,7 +11,7 @@ import { colors, spacing } from '@/theme/tokens';
 
 /**
  * Google sends people back here after they sign in
- * (littlecove://auth/callback?code=…). Usually the sign-in button has
+ * (sparkhabit://auth/callback?code=…). Usually the sign-in button has
  * already finished the job; this screen covers the cases where Android
  * opens the app from the link instead.
  */
