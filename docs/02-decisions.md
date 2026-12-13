@@ -162,3 +162,24 @@ Welcome · Home (plus a first-day empty state) · New habit · Habit detail (str
 - **The jar is an open glass mason jar with no lid**, after the user's hand-drawn reference: wide mouth with a rim, neck threads, measuring lines on the side, and sparkles above.
 - **Ticking a habit drops a marble in** through the opening, in that habit's colour, with a little bounce.
 - 🟡 The Spark mascot is no longer on Welcome; it's still used on empty states, the Progress tip and Wrap. Keep it there or retire it?
+
+## ✅ D20. Phase 2: sign-in and database
+- **One button, "Continue with Google"**, replaces "Get Started" and "Sign In". With Google-only sign-in both did the same thing, and one clear action is kinder. It creates the account the first time.
+- **Sign-in flow:** Supabase OAuth with **PKCE**, opened in a secure in-app browser, returning to `sparkhabit://auth/callback`. It works in Expo Go and needs no extra native module. (Native Google sign-in can replace it later if we want the Android account picker sheet.)
+- **The database enforces the product rules**, not just the app: max 5 active habits, one log per habit per day, up to 7 days back, cycles of at most 3 months, newest change wins. RLS on every table, and photos in a private bucket, one folder per person.
+- **Privacy detail:** the one-log-per-day rule is unique per (person, habit, day), so probing someone else's habit reveals nothing.
+- **Preview mode:** with no Supabase settings, the app opens with sample data, so the design can still be shown.
+- Sign-in is kept on the phone in the app's private storage. The Supabase **secret key** and the **Google client secret** never go in the app or in GitHub.
+- 🟡 **Android package name** (e.g. `com.sparkhabit.app`): needed before the first real install build, and it can't be changed after publishing. Your choice.
+
+## ✅ D21. Focus timer (Pomodoro)
+Chosen by you:
+- **Opt-in per habit.** "Use a focus timer" on the New habit screen, good for Read, Study or Meditate. Habits like Drink Water stay a simple tick.
+- **25 min focus + 5 min break by default, adjustable** per habit (focus 5–90 min, break 1–30 min). A 15-minute long break comes after every 4th session.
+- **Daily goal in sessions** (1–8). Reaching it **ticks the habit and drops its marble**, exactly like a normal tick. You can still tick by hand (e.g. you forgot to start the timer).
+- **Focus time in stats:** the habit page shows this week and total; Progress has a "Focus time" card for the month.
+- Start it from the habit's page ("Start focus") or the **Focus 1/2** chip on its Home card.
+- Pause, Reset (start this timer again) and Skip. Ending a focus session early still saves the time if it was at least a minute, but it doesn't count towards the goal.
+- The timer remembers the moment the phase ends, so it stays correct after the phone is locked. The screen stays on while it runs, and the phone vibrates when a phase ends.
+- **Database:** five settings columns on `habits` and a private `focus_sessions` table with the same row rules as the rest (only your own rows; can't attach time to someone else's habit; today and 7 days back; at most 3 hours per session).
+- Later (with reminders): a notification when a phase ends while the app is closed.

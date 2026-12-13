@@ -15,6 +15,12 @@ npm start
 
 - **Android phone:** scan the QR code in the terminal with Expo Go
   (the phone and computer must be on the same Wi-Fi).
+- **Sign-in:** copy `.env.example` to `.env.local` and fill in your Supabase
+  URL and publishable key (see `docs/04-phase-2.md`). Without them the app
+  runs in preview mode with sample data.
+- **Database security test:** `npm run test:db` (needs Postgres installed
+  locally; it never touches your Supabase project).
+
 The browser build (`npm run build:web`) is only used to take design-preview
 screenshots. Spark Habit is not a web app.
 
@@ -25,20 +31,22 @@ src/
   app/            Screens. Every file is a route (Expo Router).
     (tabs)/       Today, Progress, Memories, Settings
     habits/new.js Add a habit (opens as a modal)
-    welcome.js    Welcome / sign-in
+    welcome.js    Welcome / Continue with Google
+    auth/         Where Google sends you back after signing in
   components/ui/  Shared building blocks: AppText, Button, Card, Screen, EmptyState
-  features/       Feature code: habits (cards, grid), progress (jar), mascot
-  lib/            Pure logic: dates, habit statistics
+  features/       Feature code: auth, habits, progress (jar, marbles), memories, mascot
+  lib/            supabase.js (the one database connection) and pure logic: dates, stats
   dev/            Sample data for design previews (deleted in Phase 3)
   theme/          tokens.js (colours, spacing, radius) and fonts.js
+supabase/
+  migrations/     Database tables, security rules (RLS) and photo storage
+  tests/          Security test that tries to break into another account
 docs/             Proposal, decisions and phase notes
 ```
-
-Later phases add `src/features/`, `src/data/` and `supabase/`, as described in
-`docs/01-foundation-proposal.md` §3.
 
 ## Docs
 
 - `docs/01-foundation-proposal.md`: the original architecture proposal
 - `docs/02-decisions.md`: product and technical decisions (overrides the proposal)
 - `docs/03-phase-1.md`: what Phase 1 built and why
+- `docs/04-phase-2.md`: sign-in and database, with your step-by-step setup

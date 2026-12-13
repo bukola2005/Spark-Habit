@@ -5,13 +5,14 @@ import { ScrollView, StyleSheet, View, Pressable } from 'react-native';
 import AppText from '@/components/ui/AppText';
 import Card from '@/components/ui/Card';
 import Screen from '@/components/ui/Screen';
-import { sampleHabits, sampleSeasonMarbles, sampleShelf } from '@/dev/sampleData';
+import { sampleFocusSessions, sampleHabits, sampleSeasonMarbles, sampleShelf } from '@/dev/sampleData';
 import SparkMascot from '@/features/mascot/SparkMascot';
 import JarIllustration from '@/features/progress/JarIllustration';
 import MonthCalendar from '@/features/progress/MonthCalendar';
 import WeeklyBars from '@/features/progress/WeeklyBars';
 import { dayKey, daysBefore, mondayIndex } from '@/lib/dates';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { formatDuration, secondsInMonth, secondsThisWeek } from '@/lib/focus';
+import { colors, habitColors, radius, spacing } from '@/theme/tokens';
 
 /**
  * Progress: how your effort is building up across ALL habits.
@@ -116,6 +117,8 @@ export default function ProgressScreen() {
         <WeeklyBars weeks={weeklyTotals()} />
       </Card>
 
+      <FocusTime />
+
       <Card style={styles.section}>
         <View>
           <AppText variant="heading">Your shelf</AppText>
@@ -126,14 +129,20 @@ export default function ProgressScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelf}>
           <ShelfJar marbles={seasonMarbles} label="Oct – Dec" note={`${seasonMarbles.length} so far`} />
           {sampleShelf.map((s) => (
-            <ShelfJar key={s.id} marbles={s.colors ?? marblesFor(s.marbles)} label={s.label} note={`${s.marbles} marbles`} />
+            <ShelfJar
+              key={s.id}
+              marbles={s.colors ?? marblesFor(s.marbles)}
+              label={s.label}
+              note={`${s.marbles} marbles`}
+            />
           ))}
         </ScrollView>
       </Card>
 
       <View style={styles.tip}>
         <AppText style={styles.tipText}>
-          Consistency is a superpower.{'\n'}You're doing amazing! <Ionicons name="heart" size={14} color={colors.primary} />
+          Consistency is a superpower.{'\n'}You're doing amazing!{' '}
+          <Ionicons name="heart" size={14} color={colors.primary} />
         </AppText>
         <SparkMascot size={78} />
       </View>
@@ -155,6 +164,49 @@ export default function ProgressScreen() {
         Preview with sample data.
       </AppText>
     </Screen>
+  );
+}
+
+/** Time spent with the focus timer this month, per habit that uses it. */
+function FocusTime() {
+  const focusHabits = sampleHabits.filter((h) => h.focus);
+  if (!focusHabits.length) return null;
+  const month = secondsInMonth(sampleFocusSessions);
+  const rows = focusHabits
+    .map((h) => ({ habit: h, seconds: secondsInMonth(sampleFocusSessions, new Date(), h.id) }))
+    .sort((a, b) => b.seconds - a.seconds);
+  const most = Math.max(1, rows[0].seconds);
+  return (
+    <Card style={styles.section}>
+      <View style={styles.focusHeader}>
+        <View style={{ flex: 1 }}>
+          <AppText variant="heading">Focus time</AppText>
+          <AppText variant="caption" muted>
+            With the timer this month · {formatDuration(secondsThisWeek(sampleFocusSessions))} this week
+          </AppText>
+        </View>
+        <AppText style={styles.focusTotal}>{formatDuration(month)}</AppText>
+      </View>
+      {rows.map(({ habit, seconds }) => (
+        <View key={habit.id} style={styles.focusRow}>
+          <Ionicons name={habit.icon} size={18} color={habitColors[habit.color]} />
+          <AppText style={{ width: 96 }} numberOfLines={1}>
+            {habit.name}
+          </AppText>
+          <View style={styles.focusTrack}>
+            <View
+              style={[
+                styles.focusFill,
+                { width: `${(seconds / most) * 100}%`, backgroundColor: habitColors[habit.color] },
+              ]}
+            />
+          </View>
+          <AppText variant="bodyStrong" style={styles.focusValue}>
+            {formatDuration(seconds)}
+          </AppText>
+        </View>
+      ))}
+    </Card>
   );
 }
 
@@ -199,6 +251,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   section: { gap: spacing.md },
+  focusHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  focusTotal: { fontSize: 26, lineHeight: 32, fontFamily: 'Outfit_500Medium' },
+  focusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  focusTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: colors.background, overflow: 'hidden' },
+  focusFill: { height: '100%', borderRadius: 4 },
+  focusValue: { width: 64, textAlign: 'right' },
   legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   legendDot: { width: 14, height: 14, borderRadius: 7 },
   stats: { flexDirection: 'row', paddingVertical: spacing.md, paddingHorizontal: spacing.sm },
