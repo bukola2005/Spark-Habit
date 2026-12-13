@@ -64,7 +64,10 @@ Screens still show sample habits in this phase. Phase 3 switches them to your re
 3. Open **Google Auth Platform** (search for it in the top bar):
    - **Branding:** app name `Spark Habit`, your support email.
    - **Audience:** *External*. While the app is in "Testing", add your own Gmail under **Test users**.
-   - **Data access:** keep the basic scopes: `openid`, `email`, `profile`.
+   - **Data access:** click **Add or remove scopes** and tick only the first three rows:
+     `.../auth/userinfo.email`, `.../auth/userinfo.profile` and `openid`. Leave everything else
+     (BigQuery, Cloud Platform, Storage…) unticked. Click **Update**, then **Save**.
+     These three are "non-sensitive", so Google doesn't need to review the app.
 4. **Clients → Create client**:
    - Application type: **Web application**. Yes, Web, even though it's an Android app: Supabase does the Google part on its own web address, then hands you back to the app.
    - **Authorized redirect URIs → Add URI:** `https://<your-project-ref>.supabase.co/auth/v1/callback`
