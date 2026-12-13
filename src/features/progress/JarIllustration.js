@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Platform, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, Ellipse, G, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import Marble, { MarbleGradients } from '@/features/progress/Marble';
@@ -119,7 +119,13 @@ export default function JarIllustration({ marbles = [], size = 180, onMarblePres
 
         {/* Back of the glass and the far edge of the opening */}
         <Path d={BODY} fill={`url(#${uid}glass)`} />
-        <Path d={`M42 ${TOP} C42 ${TOP - 9} 158 ${TOP - 9} 158 ${TOP}`} fill="none" stroke="#A9B795" strokeWidth="3" opacity="0.8" />
+        <Path
+          d={`M42 ${TOP} C42 ${TOP - 9} 158 ${TOP - 9} 158 ${TOP}`}
+          fill="none"
+          stroke="#A9B795"
+          strokeWidth="3"
+          opacity="0.8"
+        />
 
         {/* Marbles, clipped so none poke outside the glass */}
         <G clipPath={`url(#${uid}inside)`}>
@@ -142,10 +148,31 @@ export default function JarIllustration({ marbles = [], size = 180, onMarblePres
         {/* Front glass: outline, measuring lines, reflections */}
         <Path d={BODY} fill="none" stroke="#A9B795" strokeWidth="2.5" strokeLinejoin="round" />
         {[110, 140, 170, 200].map((y) => (
-          <Path key={y} d={`M36 ${y} L${y % 60 === 20 ? 62 : 54} ${y}`} stroke="#A9B795" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+          <Path
+            key={y}
+            d={`M36 ${y} L${y % 60 === 20 ? 62 : 54} ${y}`}
+            stroke="#A9B795"
+            strokeWidth="2"
+            strokeLinecap="round"
+            opacity="0.7"
+          />
         ))}
-        <Path d="M42 92 C40 130 40 190 44 222" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" opacity="0.5" fill="none" />
-        <Path d="M158 96 C160 130 160 180 157 206" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" opacity="0.4" fill="none" />
+        <Path
+          d="M42 92 C40 130 40 190 44 222"
+          stroke="#FFFFFF"
+          strokeWidth="6"
+          strokeLinecap="round"
+          opacity="0.5"
+          fill="none"
+        />
+        <Path
+          d="M158 96 C160 130 160 180 157 206"
+          stroke="#FFFFFF"
+          strokeWidth="3"
+          strokeLinecap="round"
+          opacity="0.4"
+          fill="none"
+        />
         {/* Neck threads */}
         <Path d="M46 42 C80 46 120 46 154 42" stroke="#A9B795" strokeWidth="1.6" fill="none" opacity="0.7" />
         <Path d="M46 48 C80 52 120 52 154 48" stroke="#A9B795" strokeWidth="1.6" fill="none" opacity="0.5" />
@@ -157,28 +184,47 @@ export default function JarIllustration({ marbles = [], size = 180, onMarblePres
           strokeWidth="5"
           strokeLinecap="round"
         />
-        <Path d={`M48 ${TOP + 2} C70 ${TOP + 7} 96 ${TOP + 8} 118 ${TOP + 7}`} stroke="#FFFFFF" strokeWidth="1.6" opacity="0.7" fill="none" />
+        <Path
+          d={`M48 ${TOP + 2} C70 ${TOP + 7} 96 ${TOP + 8} 118 ${TOP + 7}`}
+          stroke="#FFFFFF"
+          strokeWidth="1.6"
+          opacity="0.7"
+          fill="none"
+        />
 
         {/* Sparkles above the jar, like in the drawing */}
         <Path d="M22 8 L25 17 L34 20 L25 23 L22 32 L19 23 L10 20 L19 17 Z" fill={colors.spark} />
-        <Path d="M38 34 L39.6 38.4 L44 40 L39.6 41.6 L38 46 L36.4 41.6 L32 40 L36.4 38.4 Z" fill={colors.spark} opacity="0.8" />
+        <Path
+          d="M38 34 L39.6 38.4 L44 40 L39.6 41.6 L38 46 L36.4 41.6 L32 40 L36.4 38.4 Z"
+          fill={colors.spark}
+          opacity="0.8"
+        />
 
-        {/* Jar screen: ring around the chosen marble, and tap areas */}
-        {chosen ? <Circle cx={chosen.x} cy={chosen.y} r={R + 2.5} fill="none" stroke={colors.primary} strokeWidth="3" /> : null}
-        {onMarblePress
-          ? placed.map((m) => (
-              <Circle
-                key={`hit-${m.index}`}
-                cx={m.x}
-                cy={m.y}
-                r={R}
-                fill="#000000"
-                fillOpacity={0.001}
-                onPress={() => onMarblePress(m.index)}
-              />
-            ))
-          : null}
+        {/* Jar screen: ring around the chosen marble */}
+        {chosen ? (
+          <Circle cx={chosen.x} cy={chosen.y} r={R + 2.5} fill="none" stroke={colors.primary} strokeWidth="3" />
+        ) : null}
       </Svg>
+
+      {/* Tap areas: one invisible button over each marble */}
+      {onMarblePress
+        ? placed.map((m) => (
+            <Pressable
+              key={`hit-${m.index}`}
+              onPress={() => onMarblePress(m.index)}
+              accessibilityRole="button"
+              accessibilityLabel={`Marble ${m.index + 1}`}
+              style={{
+                position: 'absolute',
+                left: (m.x - R) * scale,
+                top: (m.y - R) * scale,
+                width: R * 2 * scale,
+                height: R * 2 * scale,
+                borderRadius: R * scale,
+              }}
+            />
+          ))
+        : null}
 
       {/* The falling marble: starts above the opening, lands in its spot */}
       {falling ? (

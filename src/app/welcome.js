@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import AppText from '@/components/ui/AppText';
 import Leaves from '@/components/ui/Leaves';
@@ -20,6 +20,9 @@ import { colors, radius, spacing } from '@/theme/tokens';
 export default function WelcomeScreen() {
   const router = useRouter();
   const { preview, signInWithGoogle } = useAuth();
+  // Smaller marble on short screens (or a short laptop window) so nothing overlaps.
+  const { height } = useWindowDimensions();
+  const marbleSize = Math.round(Math.max(130, Math.min(230, height * 0.3)));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
 
@@ -45,7 +48,7 @@ export default function WelcomeScreen() {
   }
 
   return (
-    <Screen scroll={false}>
+    <Screen>
       <Leaves />
       <View style={styles.top}>
         <View>
@@ -58,7 +61,7 @@ export default function WelcomeScreen() {
       </View>
 
       <View style={styles.mascot}>
-        <GlassMarble size={230} />
+        <GlassMarble size={marbleSize} />
       </View>
 
       <View style={styles.actions}>

@@ -31,7 +31,9 @@ export default function FocusScreen() {
   const { id, speed } = useLocalSearchParams();
   const router = useRouter();
   const { preview } = useAuth();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  // The ring fits the window's width AND height, so a short screen doesn't squeeze things together.
+  const ringSize = Math.round(Math.max(180, Math.min(width - spacing.lg * 4, 290, height * 0.42)));
   const habit = sampleHabit(id);
   const focus = habit.focus;
   const color = habitColors[habit.color];
@@ -113,7 +115,7 @@ export default function FocusScreen() {
     timer.phase === 'focus' ? focus.minutes : timer.phase === 'break' ? focus.breakMinutes : focus.longBreakMinutes;
 
   return (
-    <Screen scroll={false}>
+    <Screen>
       <TopBar onClose={close} habit={habit} color={color} />
 
       <View style={styles.body}>
@@ -128,7 +130,7 @@ export default function FocusScreen() {
           left={timer.left}
           length={timer.length}
           color={ringColor}
-          size={Math.min(width - spacing.lg * 4, 290)}
+          size={ringSize}
           label={`of ${length} min`}
         />
 

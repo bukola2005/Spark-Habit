@@ -54,7 +54,7 @@ export default function Heatmap({ doneKeys, color }) {
     <View
       style={styles.grid}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      accessibilityElementsHidden
+      aria-hidden
       importantForAccessibility="no-hide-descendants"
     >
       {width > 0 ? columns : null}
