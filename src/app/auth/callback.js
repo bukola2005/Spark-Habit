@@ -5,7 +5,7 @@ import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import AppText from '@/components/ui/AppText';
 import Button from '@/components/ui/Button';
 import Screen from '@/components/ui/Screen';
-import { useAuth } from '@/features/auth/AuthProvider';
+import { finishSignIn, useAuth } from '@/features/auth/AuthProvider';
 import { supabase } from '@/lib/supabase';
 import { colors, spacing } from '@/theme/tokens';
 
@@ -27,7 +27,7 @@ export default function AuthCallback() {
     }
     // The browser preview finishes sign-in by itself (detectSessionInUrl).
     if (!code || !supabase || Platform.OS === 'web' || problem) return;
-    supabase.auth.exchangeCodeForSession(String(code)).then(({ error }) => {
+    finishSignIn(String(code)).then((error) => {
       if (error) setProblem('That sign-in link has expired. Please try again.');
     });
   }, [session, code, problem]);

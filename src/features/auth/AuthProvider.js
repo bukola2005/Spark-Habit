@@ -10,6 +10,30 @@ WebBrowser.maybeCompleteAuthSession();
 
 const AuthContext = createContext(null);
 
+// One attempt per sign-in code. On Android both the sign-in button and the
+// auth/callback screen can receive the same code at the same moment; a code
+// only works once, so they share this attempt instead of racing.
+const attempts = new Map();
+
+/**
+ * Trade the one-time code from Google for a signed-in session.
+ * Resolves to null when you end up signed in, or to an Error.
+ */
+export function finishSignIn(code) {
+  if (!attempts.has(code)) {
+    attempts.set(
+      code,
+      supabase.auth.exchangeCodeForSession(code).then(async ({ error }) => {
+        if (!error) return null;
+        // Already used by the other path? Then you're signed in: no problem.
+        const { data } = await supabase.auth.getSession();
+        return data.session ? null : error;
+      }),
+    );
+  }
+  return attempts.get(code);
+}
+
 /** Where Google sends the person back after signing in. */
 export function authRedirectUri() {
   // Installed app: sparkhabit://auth/callback  ·  Expo Go: exp://…/--/auth/callback
@@ -78,7 +102,7 @@ export function AuthProvider({ children }) {
     const { code, error: googleError } = readCallbackUrl(result.url);
     if (googleError) throw new Error(googleError);
     if (code) {
-      const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+      const exchangeError = await finishSignIn(code);
       if (exchangeError) throw exchangeError;
     }
   }, []);
